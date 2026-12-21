@@ -1,0 +1,45 @@
+import { tv } from "tailwind-variants";
+import { Select } from "../../components/ui/form";
+import { useT } from "../../core/i18n";
+import { type Placement, placementOf, setPlacement, useSettings } from "../../core/settings";
+
+const placementSelect = tv({
+	variants: {
+		/** Inline in the modules list: smaller, dimmed while the tab is launcher-only. */
+		compact: {
+			true: "font-semibold text-text-faint disabled:cursor-default",
+		},
+		inBar: { true: "" },
+	},
+	compoundVariants: [{ compact: true, inBar: true, class: "text-text" }],
+});
+
+/** Where a module's tab goes (tab bar always / when in use, or launcher only). */
+export function PlacementSelect({
+	moduleId,
+	disabled,
+	compact,
+}: {
+	moduleId: string;
+	disabled?: boolean;
+	compact?: boolean;
+}) {
+	const t = useT();
+	const values = useSettings();
+	const placement = placementOf(values, moduleId);
+	return (
+		<Select<Placement>
+			size={compact ? "sm" : "md"}
+			className={placementSelect({ compact, inBar: placement !== "launcher" })}
+			disabled={disabled}
+			title={t("layout.place")}
+			value={placement}
+			onChange={(v) => setPlacement(values, moduleId, v)}
+			options={[
+				{ value: "always", label: t("layout.inBarAlways") },
+				{ value: "bar", label: t("layout.inBar") },
+				{ value: "launcher", label: t("layout.inLauncher") },
+			]}
+		/>
+	);
+}

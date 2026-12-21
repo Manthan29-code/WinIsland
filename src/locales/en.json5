@@ -1,0 +1,1169 @@
+// English — the reference locale. Every other file in this folder should have
+// the same keys; anything missing falls back to the text here.
+//
+// - The file name is the language's BCP 47 code (`pt-BR.json5`, `es.json5`…).
+// - Nested objects become dotted keys: `settings.general` → t("settings.general").
+// - `{name}` placeholders are filled in by the code; keep them as is.
+{
+  language: {
+    // Shown in the language picker, written in the language itself.
+    name: "English",
+  },
+
+  // Settings window
+  settings: {
+    // Sidebar: the module list under "Modules"
+    nav: {
+      fold: "Hide the modules",
+      unfold: "Show the modules",
+    },
+    subtitle: "Settings",
+    // Sidebar groups
+    section: {
+      app: "App",
+      island: "Island",
+    },
+    general: "General",
+    minimize: "Minimize",
+    close: "Close",
+    module: {
+      label: "Show in the island",
+      desc: "Turn off to hide this module completely.",
+    },
+    autostart: {
+      label: "Start with Windows",
+      appOnly: "Only available in the app.",
+      disabledByUser: "Turned off in Task Manager. Turn it back on there, under Startup apps.",
+    },
+    language: {
+      label: "Language",
+      desc: "Defaults to your system language.",
+      // {language}: the detected system language's name
+      auto: "System ({language})",
+    },
+    hideInFullscreen: {
+      label: "Hide in fullscreen",
+      desc: "Hides the island while a game, video or app is fullscreen.",
+    },
+    monitor: {
+      label: "Monitor",
+      desc: "Where the island lives. Automatic follows the primary monitor set in Windows.",
+      // {name}: the primary monitor's name
+      auto: "Automatic ({name})",
+      // {n}: the monitor's number, for monitors without a model name
+      generic: "Monitor {n}",
+      primary: "primary",
+      missing: "Disconnected monitor (using the primary)",
+    },
+    avoidMaximized: {
+      label: "Avoid fullscreen apps",
+      desc: "Moves the island to another monitor while a fullscreen app (game, video, presentation) would hide it.",
+    },
+    placement: {
+      label: "Position",
+      desc: "Hanging from the top of the screen, or sitting in the taskbar (from its left end) and opening upward.",
+      top: "Top of the screen",
+      taskbar: "Taskbar",
+    },
+    tuck: {
+      label: "Get out of the way",
+      desc: "Shrinks the island to a thin line while the app in front reaches under it, like a maximized browser's tabs. Hover the line to bring it back.",
+      taskbarOnly: "Only at the top of the screen: in the taskbar the island is never in the way.",
+    },
+    returnToCenter: {
+      label: "Return to center",
+      desc: "Drag the island left or right. When off, it stays where you drop it.",
+    },
+    returnDelay: {
+      label: "Return after",
+      desc: "Seconds before a dragged island slides back home: the middle, or the taskbar's left end.",
+    },
+    about: {
+      title: "About",
+      // {version}: the app version, e.g. 1.2.3
+      version: "Version {version}",
+      source: "Source code",
+      license: "License",
+      updates: {
+        label: "Updates",
+        idle: "Check whether a new version is out.",
+        checking: "Checking…",
+        latest: "You're on the latest version.",
+        // {version}: the new version, e.g. 1.2.3
+        ready: "Version {version} is ready to install.",
+        dev: "Development builds don't update.",
+        portable: "The portable version doesn't update itself. Download the new one from GitHub.",
+        store: "Updates come from the Microsoft Store.",
+        error: "Couldn't check for updates.",
+        check: "Check",
+        install: "Restart and update",
+      },
+    },
+  },
+
+  // Rendered by the backend (src-tauri/src/i18n.rs)
+  tray: {
+    // {version}: the new version, e.g. 1.2.3
+    update: "Restart to update to v{version}",
+    settings: "Settings…",
+    autostart: "Start with Windows",
+    recenter: "Recenter",
+    quit: "Quit",
+    hide: "Hide island",
+    show: "Show island",
+    hiddenTooltip: "Island for Windows (hidden): click to show",
+  },
+  window: {
+    settings: "Island for Windows — Settings",
+  },
+
+  // Island chrome
+  island: {
+    settings: "Settings",
+    pin: "Pin open",
+    unpin: "Unpin",
+  },
+
+  // Settings' Behavior page: how the island opens and closes
+  behavior: {
+    title: "Behavior",
+    openOn: {
+      label: "Open the island",
+      desc: "What expands the island.",
+      hover: "On hover",
+      click: "On click",
+    },
+    closeOn: {
+      label: "Close the island",
+      desc: "What collapses it again. Pinned (the pin in the tab bar), it stays open either way.",
+      leave: "When the pointer leaves",
+      clickOutside: "On click outside",
+    },
+  },
+
+  // Modules page of the settings: every module, its tab order and on/off
+  modules: {
+    title: "Modules",
+    desc: "Drag to reorder the tabs. Modules in the tab bar are always one click away; the others are in the launcher (the grid button), and a busy one shows up in the bar anyway. Click a module for its settings.",
+    open: "Open settings",
+  },
+
+  // Tabs of the open island: tab bar and launcher
+  layout: {
+    launcher: "All modules",
+    pinned: "In the tab bar",
+    drag: "Drag to reorder",
+    place: "Where the module's tab goes",
+    placeDesc: "It's always in the launcher too (the grid button).",
+    inBar: "In bar if not empty",
+    inBarAlways: "Always in bar",
+    inLauncher: "Launcher only",
+  },
+
+  // Music module
+  music: {
+    title: "Music",
+    nothingPlaying: "Nothing playing",
+    autoExpand: {
+      label: "Expand on track change",
+      desc: "Shows the artwork and title for a few seconds when a new track starts.",
+    },
+    visualizer: {
+      label: "Audio visualizer",
+      desc: "Animated bars that follow the music.",
+    },
+    video: {
+      label: "YouTube video in the island",
+      desc: "Plays the browser's YouTube video muted in place of the artwork. Searches youtube.com for each track.",
+    },
+    // YouTube video mirrored in the island / pinned to its own window
+    pin: "Pin",
+    pinned: "Video pinned · bring back",
+    unpin: "Bring the video back to the island",
+    backToIsland: "Back to the island",
+    // Volume sliders: the player's and the whole computer's
+    computer: "Computer",
+    volume: "{name} volume",
+    mute: "Mute {name}",
+    unmute: "Unmute {name}",
+    // Spotify Connect: volume of the device Spotify plays on elsewhere
+    spotify: {
+      title: "Spotify on other devices",
+      none: "Connect your account to change the volume when Spotify plays on another device (phone, speaker, another PC). Needs Spotify Premium.",
+      connected: "Connected. When Spotify plays on another device, its volume shows next to the gear.",
+      revoked: "Spotify no longer accepts this sign-in. Connect again.",
+      waiting: "Finish signing in in the browser…",
+      connect: "Connect",
+      cancel: "Cancel",
+      disconnect: "Disconnect",
+      noClient: "Needs a Spotify app of your own (free) to sign in.",
+      clientHow: "Spotify for Developers → Create app: tick Web API and add {redirect} as a Redirect URI, then paste its Client ID here.",
+      clientOpen: "Open Spotify for Developers",
+      clientId: "Client ID",
+      clientSave: "Save",
+      clientRemove: "Remove the saved Client ID",
+      browserDone: "Connected! You can close this tab and go back to the island.",
+      browserDenied: "Access wasn't granted. You can close this tab.",
+      error: {
+        premium: "Spotify refused: changing a device's volume needs Premium, and the account must be listed under User Management in the app's dashboard.",
+        noDevice: "No device is playing on this account.",
+        unauthorized: "Spotify no longer accepts this sign-in. Connect again.",
+        network: "Couldn't reach Spotify.",
+        http: "Spotify answered with an error. Try again.",
+        rateLimited: "Too many requests to Spotify. Wait a moment.",
+        invalid: "That isn't a Client ID (32 letters and digits).",
+        timeout: "The sign-in took too long. Try again.",
+        denied: "Access wasn't granted.",
+        portBusy: "Port 43821 is taken by another app, so the sign-in can't come back.",
+        noClient: "Save a Client ID first.",
+      },
+    },
+  },
+
+  // Hydration reminder module
+  hydration: {
+    title: "Hydration reminder",
+    reminder: "Time to hydrate",
+    titleDue: "Have some water",
+    message: "A small break now helps you stay refreshed.",
+    next: "Next hydration reminder",
+    status: "Your next reminder is counting down.",
+    paused: "Reminder paused",
+    pausedStatus: "The remaining time is kept until you resume.",
+    confirm: "I drank water",
+    pause: "Pause",
+    start: "Start timer",
+    resume: "Resume",
+    reset: "Restart",
+    minutes: "{n} min",
+    custom: "Custom",
+    autoStart: {
+      label: "Start automatically",
+      desc: "Starts a new timer whenever the island opens.",
+    },
+    showBubble: {
+      label: "Show countdown bubble",
+      desc: "Shows the remaining time beside the island.",
+    },
+    interval: {
+      label: "Reminder interval",
+      desc: "How long to wait between hydration reminders.",
+    },
+    snooze: {
+      label: "Snooze time",
+      desc: "How long to wait after choosing Snooze.",
+      action: "Snooze",
+    },
+  },
+
+  // AI Agents module (agent-agnostic UI)
+  agents: {
+    title: "AI Agents",
+    approveInIsland: {
+      label: "Answer permission requests in the island",
+      desc: "Allow or deny what Claude Code asks for right in the island. Answering in the terminal or VS Code keeps working.",
+    },
+    permission: {
+      // {project}: session's project folder, {tool}: tool name (Bash, Edit…)
+      title: "{project} wants to use {tool}",
+      // {tool}: tool name
+      compact: "Allow {tool}?",
+      allow: "Allow",
+      always: "Always allow",
+      // {rule}: the permission rules that get saved, e.g. "Bash(npm test)"
+      alwaysTitle: "Don't ask again for: {rule}",
+      deny: "Deny",
+      // {n}: other requests waiting
+      more: "+{n} waiting",
+      hint: "or answer in Claude Code",
+    },
+    peekOnWaiting: {
+      label: "Expand when an agent needs your attention",
+      desc: "A permission request or a question waiting for your answer.",
+    },
+    peekOnDone: {
+      label: "Expand when an agent finishes",
+    },
+	peekOnLimitsReset: {
+      label: "Expand when the limit resets",
+      desc: "When the request limit of the plan resets and can be used again.",
+    },
+    status: {
+      working: "Working",
+      waiting: "Waiting for you",
+      done: "Done",
+	  limitsReset: "Limits reset, you can use it again!"
+    },
+    now: "Now",
+    openProject: "Open in VS Code",
+    // 7-day usage from the local transcripts
+    usage: {
+      today: "Today",
+      todayShort: "today",
+      week: "7 days",
+      last5h: "Last 5h",
+      // {n}: count
+      response: "{n} response",
+      responses: "{n} responses",
+    },
+    noSessions: "No recent sessions",
+    contextUsed: "Context used",
+    noLimits: "No limit data yet",
+    tokensToday: "Tokens today",
+    tokens: {
+      input: "Input",
+      output: "Output",
+      cacheRead: "Cache read",
+      cacheWrite: "Cache write",
+    },
+    limit: {
+      fiveHour: "Session · 5h",
+      sevenDay: "Week · 7d",
+      // {time}: e.g. "2h 14m"
+      resetsIn: "resets in {time}",
+    },
+    setup: {
+      busy: "Enabling…",
+      failed: "Failed — try again",
+    },
+  },
+
+  // GitHub module
+  github: {
+    title: "GitHub",
+    refresh: "Refresh",
+    loading: "Updating…",
+    // {time}: relative time, e.g. "5 min ago"
+    updated: "Updated {time}",
+    // {time}: clock time, e.g. 14:05
+    rateLimited: "Rate limited until {time}",
+    empty: "No repositories yet",
+    addInSettings: "Add one in settings",
+    newItem: "New",
+    openOnGithub: "Open on GitHub",
+    filtered: "Filtered",
+    noIssues: "No open issues",
+    noPulls: "No open pull requests",
+    noCommits: "No commits yet",
+    noReleases: "No releases yet",
+    tab: {
+      issues: "Issues",
+      pulls: "PRs",
+      commits: "Commits",
+      releases: "Releases",
+    },
+    showBubble: {
+      label: "Side bubble",
+      desc: "Shows the total of open issues next to the island.",
+    },
+    notify: {
+      title: "Notifications",
+      desc: "Expands the island for a few seconds when something new shows up. Each repository can override these in its options.",
+      issues: {
+        label: "Notify on new issue",
+        desc: "Expands the island for a few seconds when someone opens an issue.",
+      },
+      pulls: {
+        label: "Notify on new pull request",
+        desc: "Expands the island for a few seconds when someone opens a pull request.",
+      },
+      commits: {
+        label: "Notify on new commit",
+        desc: "Expands the island for a few seconds when someone pushes to the default branch.",
+      },
+      releases: {
+        label: "Notify on new release",
+        desc: "Expands the island for a few seconds when a release is published.",
+      },
+    },
+    poll: {
+      label: "Check every",
+      desc: "How often each repository is polled. Shorter intervals spend more of GitHub's rate limit (60 requests an hour without an account).",
+      // {n}: number of minutes / hours
+      minutes: "{n} min",
+      hours: "{n} h",
+    },
+    repo: {
+      options: "Options",
+      poll: "Check every",
+      notify: "Notify on",
+      // {value}: the module-wide interval, e.g. "5 min"
+      default: "Default ({value})",
+      filters: "Filters",
+      filtersDesc: "Narrow the issues and pull requests (and their counts); the author also filters commits. Labels are comma-separated, all required.",
+      reset: "Reset to defaults",
+    },
+    filter: {
+      assignee: "Assignee",
+      assigneeHint: "login, @me, none",
+      author: "Author",
+      authorHint: "login, @me",
+      labels: "Labels",
+      labelsHint: "bug, ui",
+    },
+    error: {
+      notFound: "Not found or no access",
+      unauthorized: "Token rejected by GitHub",
+      rateLimited: "Rate limited",
+      network: "Offline",
+      http: "GitHub error",
+    },
+    repos: {
+      title: "Repositories",
+      desc: "Type owner/repo or paste a GitHub link.",
+      placeholder: "owner/repo",
+      add: "Add",
+      remove: "Remove",
+      invalid: "Use owner/repo or a github.com link.",
+      duplicate: "Already added.",
+    },
+    account: {
+      title: "GitHub account",
+      // {login}: GitHub username
+      token: "Signed in as {login} with a token.",
+      gh: "Using the GitHub CLI login ({login}).",
+      none: "Not signed in: public repositories only, with a lower rate limit. A GitHub CLI login is picked up automatically.",
+      rejected: "The saved token was rejected by GitHub.",
+      placeholder: "Personal access token",
+      save: "Save",
+      remove: "Remove token",
+      stored: "Kept in the Windows Credential Manager, never in the settings file.",
+      create: "Create a token",
+    },
+  },
+
+  // Relative time
+  time: {
+    now: "now",
+    minutesAgo: "{n} min ago",
+    hoursAgo: "{n} h ago",
+    daysAgo: "{n} d ago",
+    lessThanMinute: "< 1 min",
+  },
+
+  // Claude Code agent
+  claude: {
+    sound: {
+      done: "Sound when Claude finishes",
+      permission: "Sound when Claude asks for permission",
+      default: "Default sound",
+      test: "Play",
+      choose: "Choose file…",
+      reset: "Use default",
+    },
+    limitsHint: {
+      loading: "Loading plan limits…",
+    },
+    setup: {
+      message: "Live status and plan limits via Claude Code hooks (settings.json is backed up first).",
+      serverDown: "Local server unavailable (is port 47823 in use?).",
+      action: "Enable integration",
+      outdated: "Update the integration to answer permission requests from the island.",
+      update: "Update integration",
+    },
+    integration: {
+      title: "Integration",
+      // {file}: path of Claude Code's settings file
+      desc: "HTTP hooks for live status + statusline for plan limits. Your current statusline keeps working. A backup of {file} is created on every change.",
+      enable: "Enable",
+      remove: "Remove",
+      server: "Local server :47823",
+      permissions: "Permissions",
+      restart: "Claude Code sessions that are already open must be restarted to load the hooks.",
+    },
+  },
+
+  // OpenAI Codex agent
+  codex: {
+    limitsHint: "Plan limits show up after Codex's next reply.",
+    // {time}: window length, e.g. "5h" or "7d"
+    limitWindow: "Window · {time}",
+    integration: {
+      title: "Integration",
+      // {dir}: folder Codex keeps its sessions in
+      desc: "Live status, tokens and plan limits read from Codex's sessions in {dir} (CLI, IDE extension and app). Nothing to install.",
+      found: "Codex found",
+      missing: "Codex not found on this computer",
+    },
+  },
+
+  antigravity: {
+    notRunning: "Open Antigravity and sign in to see its plan quota.",
+    launch: "Open Antigravity",
+    serviceUnavailable: "Antigravity is starting or its quota couldn't be read. Retrying automatically.",
+    metricsUnavailable: "Antigravity shares its quota, but no token or session statistics.",
+    window: {
+      fiveHour: "5h",
+      weekly: "Weekly",
+      quota: "Quota",
+    },
+    integration: {
+      title: "Integration",
+      desc: "Plan quota read from the running app. Only processes from this install are inspected.",
+      choose: "Browse…",
+      found: "Antigravity found",
+      missing: "Antigravity not found at this path",
+    },
+  },
+
+  // VS Code / GitHub Copilot Chat agent
+  copilot: {
+    // {n}: responses today
+    responsesToday: "{n} responses today (no token counts)",
+    integration: {
+      title: "Integration",
+      desc: "Copilot Chat sessions are read locally from %APPDATA%\\Code; plan quota uses your GitHub sign-in if available.",
+      found: "VS Code chat data found",
+      missing: "VS Code chat data not found",
+      authOk: "GitHub quota connected",
+      authMissing: "No GitHub sign-in (local sessions only)",
+    },
+  },
+
+  // What a Claude session is doing. Kinds come from
+  // src-tauri/src/providers/claude/activity.rs; {arg} is a file name,
+  // command, search pattern…
+  activity: {
+    thinking: "Thinking…",
+    run: "Running {arg}",
+    read: "Reading {arg}",
+    edit: "Editing {arg}",
+    write: "Writing {arg}",
+    grep: "Searching “{arg}”",
+    glob: "Looking for {arg}",
+    webSearch: "Searching the web for “{arg}”",
+    webFetch: "Reading {arg}",
+    subagent: "Subagent: {arg}",
+    todos: "Updating tasks",
+    skill: "Skill {arg}",
+    question: "Waiting for your answer",
+    plan: "Plan ready",
+    tool: "{arg}",
+    message: "{arg}",
+    done: "Done",
+    failed: "Failed",
+    interrupted: "Interrupted",
+    // {what}: one of the activities above
+    permission: "Permission: {what}",
+  },
+  // Appearance page (settings): island style and rim
+  appearance: {
+    title: "Appearance",
+    style: {
+      label: "Style",
+      desc: "How the island looks on your screen.",
+      dynamic: "Notch",
+      dynamicDesc: "Hangs from the top edge like a notch, tabs with names.",
+      windows: "Windows Island",
+      windowsDesc: "A floating pill with a clock at rest, a colored rim and configurable module switcher position.",
+    },
+    windowsOnly: "Available in the Windows Island style.",
+    taskbarStyle: "In the taskbar the island always uses the Windows Island style.",
+    tabsPosition: {
+      label: "Module switcher position",
+      desc: "Choose where the module icons appear in the expanded island.",
+      top: "Top",
+      bottom: "Bottom",
+    },
+    border: {
+      label: "Border",
+      desc: "The island stays black; only its rim changes color.",
+    },
+    preset: {
+      none: "Classic",
+      intelligence: "Apple Intelligence",
+      aurora: "Aurora",
+      sunset: "Sunset",
+      ocean: "Ocean",
+      claude: "Claude",
+      neon: "Neon",
+      mono: "Silver",
+      custom: "Custom",
+    },
+    custom: {
+      label: "Custom colors",
+      start: "Start color",
+      end: "End color",
+    },
+    thickness: {
+      label: "Thickness",
+      "1": "Thin",
+      "2": "Medium",
+      "3": "Thick",
+    },
+    animate: {
+      label: "Moving gradient",
+      desc: "The colors slowly turn around the island. Uses a little more CPU.",
+    },
+    glow: {
+      label: "Glow",
+      desc: "A soft halo in the rim's color.",
+    },
+    glass: {
+      label: "Frosted glass",
+      desc: "The island turns translucent and blurs the desktop behind it.",
+      off: "Off",
+      subtle: "Subtle",
+      moderate: "Moderate",
+      strong: "Strong",
+    },
+    idleClock: {
+      label: "Clock at rest",
+      desc: "Shows the time in the island when nothing else is going on.",
+    },
+    hide: {
+      label: "Hide the island",
+      desc: "Keeps it hidden until you bring it back, even after restarting. Clicking the tray icon does the same.",
+    },
+  },
+
+  // Live activities module (local API + system alerts)
+  activities: {
+    title: "Live Activities",
+    empty: "Nothing going on right now",
+    volume: {
+      label: "Volume",
+      desc: "A level bar when the volume changes.",
+    },
+    battery: {
+      label: "Battery",
+      desc: "Charger plugged in or out, and low battery warnings (20%, 10%, 5%).",
+    },
+    bluetooth: {
+      label: "Bluetooth headphones",
+      desc: "Name and battery when they connect, and a warning when their battery runs low.",
+    },
+    api: {
+      label: "Other apps",
+      desc: "Notifications and live activities sent by scripts and apps through the local API.",
+    },
+    server: {
+      title: "Local API",
+      desc: "Any app or script on this computer can show notifications and live activities (downloads, timers, builds…).",
+      down: "Not listening (port in use?)",
+      routes: "Routes: POST /notify, POST /activity, DELETE /activity/{id}, GET /status. Set DYNAMIC_ISLAND_PORT to change the port.",
+    },
+  },
+
+  // Windows notifications module
+  notifications: {
+    title: "Notifications",
+    clear: "Clear",
+    empty: "No notifications",
+    // {app}: the app that sent it
+    open: "Open {app}",
+    pillDuration: {
+      label: "Pill display time",
+      desc: "Seconds a new notification stays in the pill before it goes back to the clock. It stays in the notification list.",
+    },
+    access: {
+      title: "Windows notifications",
+      noIdentity: "Windows only lets registered apps read notifications. Enabling registers the island once and restarts it.",
+      denied: "Access is blocked in Windows Settings → Privacy → Notifications.",
+      allowed: "New notifications from WhatsApp, Teams, Outlook… show up in the island.",
+      unavailable: "Notification access isn't available on this system.",
+      enable: "Enable",
+      enabling: "Enabling…",
+      on: "On",
+      openPrivacy: "Open settings",
+      how: "Needs Windows Developer Mode (Settings → System → For developers), since the registration isn't signed.",
+      openDeveloper: "Open developer settings",
+    },
+  },
+
+  // Global shortcuts (settings page of the module they open)
+  shortcuts: {
+    title: "Keyboard shortcuts",
+    label: "Keyboard shortcut",
+    ask: "Open Ask Claude",
+    find: "Open Find on screen",
+    desc: "Works from anywhere. Click and press the new keys; Esc cancels.",
+    press: "Press the keys…",
+    off: "Off",
+    reset: "Default",
+    disable: "Turn off",
+    // {keys}: e.g. Ctrl+Alt+F
+    taken: "{keys} is taken by another app. Pick other keys.",
+    // {keys}: e.g. Ctrl+Alt+F; {action}: the other shortcut's name
+    duplicate: "{keys} already opens \"{action}\".",
+  },
+
+  // Ask Claude module
+  ask: {
+    title: "Ask Claude",
+    hint: "Questions and quick help. Claude answers right here, with your Claude Code login.",
+    // {keys}: e.g. Ctrl+Alt+Space
+    hotkey: "{keys} opens it from anywhere.",
+    placeholder: "Ask Claude…",
+    send: "Send (Enter)",
+    stop: "Stop the answer",
+    new: "New conversation",
+    copy: "Copy answer",
+    copied: "Copied ✓",
+    remove: "Remove",
+    screenshot: "Attach a screenshot of the window you were using",
+    notFound: "Claude Code wasn't found on this computer. Install the Claude Code CLI or its VS Code extension and try again.",
+    answered: "Claude answered",
+    // {title}: window title
+    screenOf: "Screen: {title}",
+    wholeScreen: "Whole screen",
+    defaultImage: "What do you see here?",
+    defaultFile: "Take a look at this file.",
+    // {error}: what went wrong
+    attachmentFailed: "Couldn't read the attachment: {error}",
+    startFailed: "Couldn't start Claude Code: {error}",
+    noAnswer: "Claude Code finished without answering.",
+    interrupted: "Answer interrupted.",
+    // {tools}: tool names
+    denied: "(It would need permission to use {tools}. Open Claude Code for that.)",
+    status: {
+      thinking: "Thinking…",
+      writing: "Writing…",
+      webSearch: "Searching the web…",
+      webFetch: "Reading a page…",
+      read: "Reading a file…",
+      search: "Searching files…",
+      // {tool}: tool name
+      tool: "Using {tool}…",
+    },
+  },
+
+  // Shelf module
+  shelf: {
+    title: "Shelf",
+    empty: "Keep files here, then drag them anywhere.",
+    hint: "Drag out to use · double-click opens",
+    drop: "Drop to keep it here",
+    clear: "Clear",
+    ask: "Ask Claude about this",
+    remove: "Remove from the shelf",
+    removeOnDrag: {
+      label: "Remove after dragging out",
+      desc: "Takes an item off the shelf once it is dropped in another app. The file itself stays where it is.",
+    },
+  },
+
+  // Library module (src-tauri/src/providers/skills.rs)
+  skills: {
+    title: "Library",
+    hint: "Click a folder to copy it, then paste into your project.",
+    empty: "Drop folders here to save them. Click a folder to copy it, then paste into your project.",
+    drop: "Drop folders to add",
+    copied: "Copied ✓",
+    open: "Open folder",
+    reveal: "Show in File Explorer",
+    remove: "Remove from library",
+    clear: "Clear all",
+    search: "Search folders…",
+    clearSearch: "Clear search",
+    noMatch: "No matching folders.",
+    missing: "Folder not found",
+    privacy: "Only folder paths are stored locally. Your files stay where they are; clicking copies the folder to the clipboard.",
+  },
+
+  // Drop picker: shown while files are dragged over the island
+  drop: {
+    shelfHint: "Keep for now — drag files out to any app later.",
+    shelfActive: "Drop to keep on the Shelf",
+    libraryHint: "Folders only — click a folder to copy, then paste into a project.",
+    libraryActive: "Drop to save in Library",
+  },
+
+  // Clipboard module
+  clipboard: {
+    title: "Clipboard",
+    copied: "Copied",
+    screenshot: "Screenshot",
+    // {w}, {h}: size in pixels
+    picture: "Picture {w}×{h}",
+    // {n}: number of files
+    files: "{n} files",
+    // {n}: number of characters
+    chars: "{n} characters",
+    empty: "Copy something and it shows up here.",
+    hint: "Click to copy again · drag pictures and files out",
+    clear: "Clear",
+    copy: "Copy again",
+    copiedAgain: "Copied!",
+    ask: "Ask Claude about this",
+    keep: "Keep on the shelf",
+    kept: "On the shelf",
+    // Short button labels next to a fresh picture
+    short: {
+      copy: "Copy",
+      ask: "Ask Claude",
+      keep: "Keep",
+    },
+    open: "Open",
+    remove: "Remove",
+    // File name for a picture saved from the clipboard (a date follows)
+    fileName: "Clipboard",
+    privacy: "Clips are saved locally on your PC and automatically deleted after your chosen retention time. What password managers copy is never read.",
+    autoDelete: {
+      label: "Auto-delete clips",
+      desc: "Automatically delete saved clipboard items after this time.",
+      day1: "1 day",
+      day2: "2 days",
+      day4: "4 days",
+      month1: "1 month",
+    },
+    filter: {
+      label: "Filter clips",
+      all: "All",
+      text: "Text",
+      image: "Images",
+      files: "Files",
+      empty: "No matching clips.",
+    },
+    showOnCopy: {
+      label: "Show what you copy",
+      desc: "The island shows what you just copied for a moment.",
+    },
+    peekOnScreenshot: {
+      label: "Open on screenshots",
+      desc: "Opens the island with the picture when you take a screenshot (Win+Shift+S, Print Screen…).",
+    },
+  },
+
+  // Browsers & Downloads module (src-tauri/src/providers/downloads.rs)
+  downloads: {
+    title: "Downloads",
+    empty: "New browser downloads will appear here.",
+    hint: "Click to open · folder icon reveals in File Explorer",
+    clear: "Clear",
+    open: "Open file",
+    reveal: "Show in File Explorer",
+    pin: "Pin download",
+    unpin: "Unpin download",
+    remove: "Remove from list",
+    privacy: "Download history is read locally from your browser's download list. Only pinned downloads are saved in its own folder; unpinned downloads disappear when the app closes. Files in your Downloads folder are never deleted.",
+    showOnComplete: {
+      label: "Show finished downloads",
+      desc: "Briefly shows the file name and browser logo when a download finishes.",
+    },
+    autoDelete: {
+      label: "Auto-clean history",
+      desc: "Automatically removes old unpinned entries from this list after the selected time. Pinned downloads stay until you unpin them.",
+      day1: "1 day",
+      day2: "2 days",
+      day4: "4 days",
+      month1: "1 month",
+    },
+    filter: {
+      label: "Filter downloads",
+      all: "All",
+      exe: "Apps (.exe)",
+      docs: "Documents (PDF, Word, PPT, Excel)",
+      media: "Images & Video",
+      empty: "No matching downloads.",
+    },
+  },
+
+  // Mic & Camera privacy indicators (src-tauri/src/providers/privacy.rs)
+  privacy: {
+    title: "Mic & Camera dots",
+    desc: "Shows a yellow dot on the left of the time when the microphone is active, and a red dot on the right when the camera is active.",
+    micActive: "Microphone in use",
+    cameraActive: "Camera in use",
+  },
+
+  // Find on screen module (src-tauri/src/providers/find)
+  find: {
+    title: "Find on screen",
+    placeholder: "Find on screen…",
+    // {n}: the current match; {total}: how many there are
+    counter: "{n} of {total}",
+    prev: "Previous (Shift+Enter)",
+    next: "Next (Enter)",
+    rescan: "Read the screen again",
+    reading: "Reading the screen…",
+    none: "Not on the screen. If it changed, read it again (↻).",
+    hint: "Enter: next · Shift+Enter: previous · Esc: close",
+    // {keys}: the global shortcut, e.g. "Ctrl+Alt+F"
+    hotkey: "{keys} opens it from anywhere",
+    failed: "Couldn't read the screen. Try again (↻).",
+    noOcr: "Windows has no text recognition for your languages. Add one in Settings → Time & language → Language & region.",
+    moveCursor: {
+      label: "Take the mouse to each match",
+      desc: "Enter moves the mouse pointer onto the next match, ready to click.",
+    },
+  },
+
+  // System monitor module
+  monitor: {
+    title: "System monitor",
+    cpu: "CPU",
+    memory: "Memory",
+    gpu: "GPU",
+    network: "Network",
+    // {used}, {total}: sizes like "9.8 GB"
+    memoryDetail: "{used} of {total}",
+    // {n}: logical processors
+    threads: "{n} threads",
+    unavailable: "Not available",
+    loading: "Measuring…",
+    showBubble: {
+      label: "Side bubble",
+      desc: "Shows CPU and memory use next to the island.",
+    },
+    alerts: {
+      label: "Alerts",
+      desc: "Warns when the CPU or the memory stays maxed out for 30 seconds, and says which app is behind it.",
+    },
+  },
+
+  // Clock module
+  clock: {
+    title: "Clock & calendar",
+    today: "Today",
+    prev: "Previous month",
+    next: "Next month",
+    // {n}: ISO week number
+    week: "Week {n}",
+  },
+
+  // Calendar: Google account and iCal links, shown by the clock module
+  // (src-tauri/src/providers/calendar)
+  calendar: {
+    allDay: "All day",
+    untitled: "(No title)",
+    // {n}: number of events not listed
+    more: "+{n} more",
+    free: "Nothing scheduled",
+    join: "Join",
+    now: "Now",
+    remind: {
+      label: "Upcoming event alert",
+      desc: "Shows the next event in the island before it starts, with a button to join the call.",
+    },
+    remindMinutes: {
+      label: "Alert times",
+      desc: "How early the alert shows up. Each time peeks the island again.",
+      atStart: "When it starts",
+      // {n}: minutes
+      before: "{n} min before",
+      // {n}: hours
+      hoursBefore: "{n} h before",
+      // {n}: days
+      daysBefore: "{n} d before",
+      add: "Add time…",
+      remove: "Remove",
+    },
+    eventReminders: {
+      label: "Follow the event's notifications",
+      desc: "Uses the notifications set on each event when it has any, instead of the times above.",
+    },
+    remindSound: {
+      label: "Play a sound",
+      desc: "Plays Windows' calendar reminder sound with each alert.",
+    },
+    google: {
+      title: "Google Calendar",
+      none: "Sign in to see your Google calendars.",
+      // {account}: e-mail
+      connected: "Connected as {account}.",
+      revoked: "Google no longer accepts this sign-in. Connect again.",
+      waiting: "Finish signing in in the browser…",
+      connect: "Connect",
+      cancel: "Cancel",
+      disconnect: "Disconnect",
+      noClient: "This build has no Google sign-in set up. Paste the ID and secret of an OAuth client of type \"Desktop app\".",
+      clientHow: "Google Cloud → APIs & Services: enable the Google Calendar API, then create an OAuth client ID of type Desktop app.",
+      clientOpen: "Open Google Cloud",
+      clientId: "Client ID",
+      clientSecret: "Client secret",
+      clientSave: "Save",
+      clientRemove: "Remove the saved OAuth client",
+      browserDone: "Connected! You can close this tab and go back to the island.",
+      browserDenied: "Access was not granted. You can close this tab.",
+    },
+    ics: {
+      title: "iCal links",
+      desc: "Google Calendar: Settings → your calendar → \"Secret address in iCal format\". Outlook and iCloud links work too. Kept in the Windows Credential Manager; they can lag a few hours behind.",
+      placeholder: "https://…/basic.ics",
+      add: "Add",
+      remove: "Remove",
+    },
+    calendars: {
+      title: "Calendars",
+      desc: "Choose which calendars show in the island.",
+    },
+    error: {
+      unauthorized: "Access denied",
+      notFound: "Not found",
+      invalid: "Not a calendar link",
+      network: "Offline",
+      http: "Server error",
+      noClient: "No OAuth client",
+      denied: "Access was not granted",
+      timeout: "Sign-in timed out",
+      duplicate: "Already added",
+      tooMany: "Too many links",
+    },
+  },
+
+  // Alerts raised by the backend (src-tauri/src/providers/activities)
+  system: {
+    volume: {
+      title: "Volume",
+      muted: "Muted",
+    },
+    battery: {
+      charging: "Charging",
+      onBattery: "On battery",
+      low: "Low battery",
+      // {n}: percent
+      lowDetail: "{n}% left. Plug in the charger.",
+      left: "{n}% left.",
+    },
+    bluetooth: {
+      connected: "Connected",
+      // {n}: percent
+      connectedBattery: "Connected · battery {n}%",
+      disconnected: "Disconnected",
+      // {name}: device name
+      low: "{name}: low battery",
+    },
+    cpu: {
+      high: "CPU maxed out",
+      // {app}: app name, {n}: its share of the whole CPU in percent
+      top: "{app} is using {n}%",
+      // {n}: percent
+      detail: "At {n}% for 30 seconds",
+    },
+    memory: {
+      high: "Memory almost full",
+      // {app}: app name, {size}: e.g. "4.2 GB"
+      top: "{app} is using {size}",
+      // {used}, {total}: e.g. "15.1 GB"
+      detail: "{used} of {total} in use",
+    },
+    // Decimal separator in the sizes above
+    decimal: ".",
+  },
+
+  // Settings → Plugins
+  plugins: {
+    title: "Plugins",
+    desc: "Add modules, settings and shortcuts to the island. Plugins run in a sandbox and can only do what you allow.",
+    tabs: {
+      installed: "Installed",
+      marketplace: "Marketplace",
+      sources: "Sources",
+    },
+    enabled: {
+      label: "Turn on",
+      desc: "When off, its modules and shortcuts go away until you turn it back on.",
+    },
+    // {version}: e.g. 1.2.0
+    version: "v{version}",
+    dev: "Developer",
+    background: {
+      persistent: "Runs in the background",
+      persistentHint: "Keeps running while it's on, so it uses more memory.",
+      onDemand: "Runs when something happens",
+      none: "None",
+    },
+    installed: {
+      empty: "No plugins yet. Find some in the marketplace.",
+    },
+    marketplace: {
+      empty: "Add a source to see its plugins.",
+      loading: "Loading…",
+      refresh: "Refresh",
+      install: "Install",
+      installing: "Installing…",
+      // {version}: the new version
+      update: "Update to {version}",
+      installed: "Installed",
+      incompatible: "Needs a newer app",
+      // {author}: who made the plugin
+      by: "by {author}",
+      // {error}: what went wrong
+      error: "Couldn't read this source: {error}",
+    },
+    sources: {
+      confirm: {
+        // {source}: what the user typed, e.g. owner/repo
+        title: "Add {source}?",
+        body: "Whoever controls this source decides which plugins and updates you're offered. We don't review sources or their plugins and aren't responsible for them. Only add sources from people you trust.",
+        accept: "Add source",
+      },
+      desc: "A source is a GitHub repository (owner/repo or its link), or the link to an island-plugins.json. Only add sources you trust.",
+      placeholder: "owner/repo",
+      add: "Add",
+      adding: "Checking…",
+      remove: "Remove",
+      official: "Official",
+      empty: "No sources yet.",
+    },
+    trust: {
+      title: "Third-party plugins",
+      body: "Plugins and sources are made by other people, not by Island for Windows. We don't review them and aren't responsible for what they do or for any harm they cause. Only add sources and install plugins from people you trust.",
+    },
+    confirm: {
+      persistent: "It keeps running in the background while it's on, which uses more memory.",
+      // {name}: the plugin's name
+      install: "Install {name}?",
+      update: "Update {name}?",
+      permissions: "It will be able to:",
+      none: "It doesn't ask for anything beyond its own sandbox.",
+      warning: "Plugins are made by third parties, not by Island for Windows. We don't review them and aren't responsible for what they do. Only install plugins from people you trust: they can do whatever these permissions allow.",
+      cancel: "Cancel",
+      accept: "Install",
+    },
+    permission: {
+      // {host}: e.g. api.github.com
+      network: "Connect to {host}",
+      clipboardRead: "Read your clipboard",
+      clipboardWrite: "Change your clipboard",
+      openUrl: "Open links in your browser",
+      // {path}: e.g. $HOME/.config/foo/**
+      fsRead: "Read files in {path}",
+      // {provider}: e.g. music
+      provider: "See what the {provider} module sees",
+      // {path}: e.g. $APPDATA/Spotify/Spotify.exe
+      launchExe: "Run {path}",
+      // {scheme}: e.g. spotify:
+      launchScheme: "Start the app that opens {scheme} links",
+      mediaControl: "Play, pause and skip media",
+    },
+    page: {
+      background: "Background",
+      version: "Version",
+      about: "About",
+      source: "Source",
+      folder: "Folder (developer mode)",
+      author: "Author",
+      homepage: "Homepage",
+      permissions: "Permissions",
+      modules: "Modules",
+      settings: "Settings",
+      shortcuts: "Shortcuts",
+      integrity: "Integrity",
+      verified: "Every file matches what was installed",
+      unverified: "Not checked in developer mode",
+      uninstall: "Remove",
+      uninstallConfirm: "Click again to remove",
+    },
+    problem: {
+      tampered: "Its files changed after it was installed, so it won't run. Install it again.",
+      // {error}: why
+      invalid: "It can't run: {error}",
+    },
+    devMode: {
+      title: "Developer mode",
+      desc: "Load a plugin straight from a folder that has its plugin.json. Changes show up when you press Reload.",
+      placeholder: "Folder path",
+      pick: "Choose…",
+      load: "Load",
+      reload: "Reload plugins",
+      docs: "How to write a plugin",
+    },
+    module: {
+      // {name}: the plugin's name
+      from: "Added by the {name} plugin.",
+      open: "Plugin settings",
+    },
+  },
+}

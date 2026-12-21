@@ -1,0 +1,82 @@
+import { useEffect, useState } from "react";
+import { Card, Row } from "../../components/ui/card";
+import { Select } from "../../components/ui/form";
+import { command, isTauri } from "../../core/bridge";
+import { type LanguagePref, languageSetting, locales, systemLocale, useT } from "../../core/i18n";
+import { ISLAND_HIDDEN_KEY, readSetting, setSetting } from "../../core/settings";
+import { Title } from "../components/Heading";
+import { Toggle } from "../components/Toggle";
+
+export function GeneralPage({ values }: { values: Record<string, unknown> }) {
+	const t = useT();
+	return (
+		<>
+			<Title>{t("settings.general")}</Title>
+			<Card>
+				<PillRow enabled={values[ISLAND_HIDDEN_KEY] !== true} />
+				<LanguageRow value={readSetting(values, languageSetting)} />
+				<AutostartRow />
+			</Card>
+		</>
+	);
+}
+
+function PillRow({ enabled }: { enabled: boolean }) {
+	return (
+		<Row
+			as="label"
+			label="Enable pill"
+			desc="Show the floating WinIsland pill on your desktop. When turned off, closing Settings exits WinIsland completely."
+		>
+			<Toggle checked={enabled} onChange={(v) => setSetting(ISLAND_HIDDEN_KEY, !v)} />
+		</Row>
+	);
+}
+
+function LanguageRow({ value }: { value: LanguagePref }) {
+	const t = useT();
+	const system = locales[systemLocale()].name;
+	return (
+		<Row as="label" label={t("settings.language.label")} desc={t("settings.language.desc")}>
+			<Select<LanguagePref>
+				value={value}
+				onChange={(v) => setSetting(languageSetting, v)}
+				options={[
+					{ value: "auto", label: t("settings.language.auto", { language: system }) },
+					...Object.entries(locales).map(([code, { name }]) => ({ value: code as LanguagePref, label: name })),
+				]}
+			/>
+		</Row>
+	);
+}
+
+function AutostartRow() {
+	const t = useT();
+	const [on, setOn] = useState<boolean | null>(null);
+	// Store edition: turned off in Task Manager, which only lets it back on there.
+	const [blocked, setBlocked] = useState(false);
+	useEffect(() => {
+		command<boolean>("get_autostart").then((v) => setOn(!!v));
+	}, []);
+
+	const desc = !isTauri ? t("settings.autostart.appOnly") : blocked && t("settings.autostart.disabledByUser");
+	return (
+		<Row as="label" label={t("settings.autostart.label")} desc={desc}>
+			<Toggle
+				checked={!!on}
+				disabled={on === null}
+				onChange={async (v) => {
+					setOn(v);
+					try {
+						const result = await command<boolean>("set_autostart", { enabled: v });
+						if (typeof result === "boolean") setOn(result);
+						setBlocked(false);
+					} catch (e) {
+						setOn(false);
+						setBlocked(e === "disabledByUser");
+					}
+				}}
+			/>
+		</Row>
+	);
+}
