@@ -2,8 +2,8 @@ name: Rust cache
 
 # Keeps the Rust dependency cache warm on main for release.yml. A run can only
 # restore caches from its own ref or from main, so a cache saved by one tag is
-# never seen by the next; this one, saved on main, is. Each matrix entry builds
-# exactly what its release job builds, under the same `shared-key`, so the keys
+# never seen by the next; this one, saved on main, is. It builds the same
+# Windows target as the release job, under the same `shared-key`, so the keys
 # match. Only dependency changes need a new cache (version bumps don't change
 # the key), so it only runs when those files change, and skips the build when
 # the cache for the current dependencies already exists.
@@ -27,15 +27,6 @@ concurrency:
 jobs:
   warm:
     runs-on: windows-latest
-    strategy:
-      matrix:
-        include:
-          - key: release
-            target: target
-            args: ""
-          - key: store
-            target: target/store
-            args: --features store --config src-tauri/tauri.microsoftstore.conf.json
     steps:
       - uses: actions/checkout@v4
 
@@ -49,8 +40,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         id: cache
         with:
-          shared-key: ${{ matrix.key }}
-          workspaces: src-tauri -> ${{ matrix.target }}
+          shared-key: release
+          workspaces: src-tauri -> target
 
       - name: Install dependencies
         if: steps.cache.outputs.cache-hit != 'true'
@@ -62,5 +53,5 @@ jobs:
       - name: Build
         if: steps.cache.outputs.cache-hit != 'true'
         env:
-          CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/${{ matrix.target }}
-        run: bun tauri build --no-bundle ${{ matrix.args }}
+          CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/target
+        run: bun tauri build --no-bundle
