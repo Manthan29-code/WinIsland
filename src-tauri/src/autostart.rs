@@ -1,7 +1,6 @@
 //! "Start with Windows". The GitHub build writes the registry Run key
-//! (`tauri-plugin-autostart`); inside the Store's MSIX that key is virtualized
-//! and Windows never sees it, so the Store edition toggles the package's
-//! `StartupTask` instead (declared in `msix/AppxManifest.xml`).
+//! (`tauri-plugin-autostart`); the Store edition toggles its package
+//! `StartupTask` instead.
 
 use tauri::AppHandle;
 

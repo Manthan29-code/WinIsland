@@ -12,7 +12,7 @@ src-tauri/gen
 website/.astro/
 
 .astro
-WinIsland/*
+WinIsland_doc/*
 
 # Built plugin packages (`island-plugin index`); published as release assets, not committed
 examples/plugins/packages/
