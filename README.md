@@ -147,11 +147,12 @@ Copy `src/locales/en.json5` to `src/locales/<code>.json5` (e.g. `es.json5`), tra
 ### Releasing
 
 ```sh
-bun run v patch            # bumps package.json, commits and tags vX.Y.Z
-git push --follow-tags
+bun run v YOUR_VERSION      # replace with MAJOR.MINOR.PATCH; omit the leading v
+bun run app:build           # optional local build before publishing
+git push --follow-tags      # pushes the version tag and triggers the release
 ```
 
-The tag triggers [the release workflow](.github/workflows/release.yml), which builds the installers and publishes them as a GitHub release.
+The release workflow builds the installers and publishes a GitHub release after the tag is pushed. A local build is optional; GitHub builds the release artifacts itself.
 
 ## Acknowledgements
 
