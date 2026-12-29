@@ -30,6 +30,7 @@ pub mod process;
 pub mod shelf;
 pub mod shortcuts;
 pub mod skills;
+pub mod zed;
 
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -68,6 +69,7 @@ pub fn registry() -> Vec<Arc<dyn Provider>> {
         Arc::new(codex::CodexProvider),
         Arc::new(antigravity::AntigravityProvider::default()),
         Arc::new(copilot::CopilotProvider::default()),
+        Arc::new(zed::ZedProvider::default()),
         Arc::new(github::GithubProvider::default()),
         Arc::new(monitor::MonitorProvider::default()),
         Arc::new(calendar::CalendarProvider::default()),

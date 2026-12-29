@@ -8,7 +8,9 @@
 //!
 //! The frontend gets `island://file-drop` events (see `useFileDrop.ts`).
 
+use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
 
 use serde::Serialize;
 use tauri::{AppHandle, WebviewWindow};
@@ -71,42 +73,56 @@ fn point_to_css(cursor: (i32, i32), origin: (i32, i32), scale: f64) -> (f64, f64
     )
 }
 
-/// (Re)registers the drop target. Must run on the window's thread.
+/// (Re)registers the drop target on any unhooked window/child. Must run on the window's thread.
 #[cfg(windows)]
 pub fn hook(app: &AppHandle, win: &WebviewWindow) {
     use windows::Win32::Foundation::{HWND, LPARAM};
     use windows::Win32::System::Ole::{IDropTarget, RegisterDragDrop, RevokeDragDrop};
-    use windows::Win32::UI::WindowsAndMessaging::EnumChildWindows;
+    use windows::Win32::UI::WindowsAndMessaging::{EnumChildWindows, IsWindow};
     use windows::core::BOOL;
+
+    static HOOKED: OnceLock<Mutex<HashSet<isize>>> = OnceLock::new();
+    let hooked = HOOKED.get_or_init(|| Mutex::new(HashSet::new()));
 
     let Ok(hwnd) = win.hwnd() else {
         return;
     };
     let hwnd = HWND(hwnd.0);
-    let target: IDropTarget = imp::Target::new(app.clone(), win.clone()).into();
 
-    let register = |h: HWND| unsafe {
-        // Replaces wry's (or WebView2's own) target; fails quietly on windows
-        // of another process.
-        let _ = RevokeDragDrop(h);
-        let _ = RegisterDragDrop(h, &target);
-    };
-    register(hwnd);
-
-    unsafe extern "system" fn each(h: HWND, lparam: LPARAM) -> BOOL {
-        let f = unsafe { &mut *(lparam.0 as *mut &mut dyn FnMut(HWND)) };
-        f(h);
+    let mut targets = vec![hwnd];
+    unsafe extern "system" fn collect(h: HWND, lparam: LPARAM) -> BOOL {
+        let list = unsafe { &mut *(lparam.0 as *mut Vec<HWND>) };
+        list.push(h);
         true.into()
     }
-    let mut f = register;
-    let mut dyn_f: &mut dyn FnMut(HWND) = &mut f;
     let _ = unsafe {
         EnumChildWindows(
             Some(hwnd),
-            Some(each),
-            LPARAM(&mut dyn_f as *mut _ as isize),
+            Some(collect),
+            LPARAM(&mut targets as *mut _ as isize),
         )
     };
+
+    let mut guard = hooked.lock().unwrap();
+    guard.retain(|&raw| unsafe { IsWindow(Some(HWND(raw as *mut _))).as_bool() });
+    let pending: Vec<HWND> = targets
+        .into_iter()
+        .filter(|h| !guard.contains(&(h.0 as isize)))
+        .collect();
+    if pending.is_empty() {
+        return;
+    }
+
+    let target: IDropTarget = imp::Target::new(app.clone(), win.clone()).into();
+    for h in pending {
+        unsafe {
+            // Replaces wry's (or WebView2's own) target; fails quietly on windows
+            // of another process.
+            let _ = RevokeDragDrop(h);
+            let _ = RegisterDragDrop(h, &target);
+        }
+        guard.insert(h.0 as isize);
+    }
 }
 
 #[cfg(not(windows))]
@@ -116,8 +132,8 @@ pub fn hook(_: &AppHandle, _: &WebviewWindow) {}
 mod imp {
     use std::ffi::OsString;
     use std::os::windows::ffi::OsStringExt;
-    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Mutex;
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::Instant;
 
     use tauri::{AppHandle, Emitter, Manager, WebviewWindow};

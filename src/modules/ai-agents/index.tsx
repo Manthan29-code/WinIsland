@@ -29,8 +29,9 @@ import { useNow } from "./common/format";
 import type { AgentDefinition, AgentSessionRef, AgentStatus } from "./common/types";
 import { copilotAgent } from "./copilot";
 import { agentEnabled, agentSettings } from "./settings";
+import { zedAgent } from "./zed";
 
-const agents: AgentDefinition[] = [claudeAgent, codexAgent, antigravityAgent, copilotAgent];
+const agents: AgentDefinition[] = [claudeAgent, codexAgent, antigravityAgent, copilotAgent, zedAgent];
 
 /** How long a finished turn keeps the island's attention. */
 const DONE_VISIBLE_MS = 8_000;

@@ -470,6 +470,9 @@ impl Provider for MonitorProvider {
                     ctx.publish();
                 }
             }
+            "openTaskManager" => {
+                let _ = std::process::Command::new("taskmgr.exe").arg("/0").spawn();
+            }
             _ => return Err(format!("{ID}: unknown action '{action}'")),
         }
         Ok(Value::Null)

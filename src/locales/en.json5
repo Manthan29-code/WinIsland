@@ -328,6 +328,17 @@
     },
   },
 
+  zed: {
+    integration: {
+      title: "Zed auto-detection",
+      desc: "Automatically locates Zed and its metadata (%LOCALAPPDATA%\\Zed\\db\\0-stable\\db.sqlite).",
+      exeFound: "Zed found",
+      exeMissing: "Zed not found",
+      found: "Metadata found",
+      missing: "Metadata not found",
+    },
+  },
+
   // GitHub module
   github: {
     title: "GitHub",

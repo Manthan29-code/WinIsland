@@ -50,6 +50,7 @@ export function MonitorPanel({ state }: { state: MonitorState | undefined }) {
 				detail={t("monitor.threads", { n: state.cores })}
 				color={levelColor(state.cpu ?? 0)}
 				chart={<Sparkline values={state.history.cpu} color={levelColor(state.cpu ?? 0)} max={100} />}
+				onClick={() => void providerAction(MONITOR_PROVIDER, "openTaskManager", "cpu")}
 			/>
 			<Tile
 				label={t("monitor.memory")}
@@ -64,6 +65,7 @@ export function MonitorPanel({ state }: { state: MonitorState | undefined }) {
 				}
 				color={levelColor(memory ?? 0)}
 				chart={<Sparkline values={state.history.memory} color={levelColor(memory ?? 0)} max={100} />}
+				onClick={() => void providerAction(MONITOR_PROVIDER, "openTaskManager", "memory")}
 			/>
 			<Tile
 				label={t("monitor.gpu")}
@@ -71,6 +73,7 @@ export function MonitorPanel({ state }: { state: MonitorState | undefined }) {
 				detail={state.gpu == null ? t("monitor.unavailable") : ""}
 				color={levelColor(state.gpu ?? 0)}
 				chart={<Sparkline values={state.history.gpu} color={levelColor(state.gpu ?? 0)} max={100} />}
+				onClick={() => void providerAction(MONITOR_PROVIDER, "openTaskManager", "gpu")}
 			/>
 			<Tile
 				label={t("monitor.network")}
@@ -79,6 +82,7 @@ export function MonitorPanel({ state }: { state: MonitorState | undefined }) {
 				color={NETWORK_BLUE}
 				small
 				chart={<Sparkline values={state.history.down} color={NETWORK_BLUE} />}
+				onClick={() => void providerAction(MONITOR_PROVIDER, "openTaskManager", "network")}
 			/>
 		</div>
 	);
@@ -91,6 +95,7 @@ function Tile({
 	color,
 	chart,
 	small,
+	onClick,
 }: {
 	label: string;
 	value: string;
@@ -98,9 +103,14 @@ function Tile({
 	color: string;
 	chart: ReactNode;
 	small?: boolean;
+	onClick: () => void;
 }) {
 	return (
-		<div className="flex min-w-0 flex-col rounded-[14px] bg-card px-2.5 pt-2 pb-1.5">
+		<button
+			type="button"
+			onClick={onClick}
+			className="flex min-w-0 cursor-pointer flex-col rounded-[14px] bg-card px-2.5 pt-2 pb-1.5 text-left transition-colors hover:bg-card/80"
+		>
 			<SectionLabel size="sm">{label}</SectionLabel>
 			<span
 				className={cn(
@@ -113,6 +123,6 @@ function Tile({
 			</span>
 			<span className="truncate text-[11px] text-text-dim tabular-nums">{detail || " "}</span>
 			{chart}
-		</div>
+		</button>
 	);
 }

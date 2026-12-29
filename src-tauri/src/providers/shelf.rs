@@ -20,7 +20,7 @@ pub const ID: &str = "shelf";
 /// Take an item off the shelf once it's dropped somewhere (`settings.ts`).
 const REMOVE_ON_DRAG_KEY: &str = "shelf.removeOnDrag.label";
 pub const MAX_ITEMS: usize = 12;
-const MAX_THUMB_BYTES: u64 = 4_000_000;
+const MAX_THUMB_BYTES: u64 = 256_000;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -130,7 +130,15 @@ impl Provider for ShelfProvider {
         std::thread::spawn(move || {
             loop {
                 std::thread::sleep(Duration::from_secs(10));
-                ctx.commit();
+                let stale = ctx
+                    .paths
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .any(|p| !Path::new(p).exists());
+                if stale {
+                    ctx.commit();
+                }
             }
         });
     }
