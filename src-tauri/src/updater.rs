@@ -10,7 +10,7 @@
 use std::sync::Mutex;
 use std::time::Duration;
 
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 const FIRST_CHECK: Duration = Duration::from_secs(5);
@@ -60,6 +60,7 @@ async fn check(app: &AppHandle) -> tauri_plugin_updater::Result<Option<String>> 
     let version = update.version.clone();
     *app.state::<Pending>().0.lock().unwrap() = Some((update, bytes));
     crate::tray::show_update(app, &version);
+    let _ = app.emit("updater://available", &version);
     Ok(Some(version))
 }
 
@@ -87,6 +88,17 @@ pub async fn check_update(app: AppHandle) -> Result<Option<String>, String> {
 #[tauri::command]
 pub fn install_update(app: AppHandle) {
     install(&app);
+}
+
+/// Return the pending update version if one has been downloaded and is ready to install.
+#[tauri::command]
+pub fn pending_update(app: AppHandle) -> Option<String> {
+    app.state::<Pending>()
+        .0
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|(u, _)| u.version.clone())
 }
 
 /// Install the downloaded update. On Windows the installer takes over and the

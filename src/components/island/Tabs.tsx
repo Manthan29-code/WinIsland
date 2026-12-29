@@ -1,8 +1,9 @@
-import { LayoutGridIcon, PinIcon, SettingsIcon } from "lucide-react";
+import { listen } from "@tauri-apps/api/event";
+import { ArrowUpCircleIcon, LayoutGridIcon, PinIcon, SettingsIcon } from "lucide-react";
 import { motion, type Transition } from "motion/react";
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tv } from "tailwind-variants";
-import { command } from "../../core/bridge";
+import { command, isTauri } from "../../core/bridge";
 import { useT } from "../../core/i18n";
 import type { ModuleEntry } from "../../core/types";
 import { LAUNCHER } from "../../core/useIslandController";
@@ -89,6 +90,22 @@ export function Tabs({
 }) {
 	const t = useT();
 	const s = tabs({ iconsOnly, bottom });
+	const [updateVersion, setUpdateVersion] = useState<string | null>(null);
+
+	useEffect(() => {
+		if (!isTauri) return;
+		let cancelled = false;
+		command<string | null>("pending_update").then((v) => {
+			if (!cancelled && v) setUpdateVersion(v);
+		});
+		const unlisten = listen<string>("updater://available", (e) => {
+			if (!cancelled && e.payload) setUpdateVersion(e.payload);
+		});
+		return () => {
+			cancelled = true;
+			unlisten.then((fn) => fn());
+		};
+	}, []);
 	const pill = <motion.span layoutId="tab-pill" className={s.pill()} transition={transition} />;
 
 	// Too many modules: show a window of them that slides along with the selection.
@@ -162,6 +179,18 @@ export function Tabs({
 					})}
 				</motion.div>
 			</div>
+			{updateVersion && (
+				<button
+					type="button"
+					className={s.tab()}
+					style={{ color: "#30D158" }}
+					aria-label={t("settings.about.updates.ready", { version: updateVersion })}
+					title={t("settings.about.updates.ready", { version: updateVersion })}
+					onClick={() => command("install_update")}
+				>
+					<ArrowUpCircleIcon size={15} />
+				</button>
+			)}
 			<button
 				type="button"
 				className={s.tab({ active: current === LAUNCHER, launcher: true })}

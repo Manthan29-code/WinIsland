@@ -145,6 +145,7 @@ pub fn run() {
             settings::open_external,
             updater::check_update,
             updater::install_update,
+            updater::pending_update,
             i18n::set_locale,
             plugins::plugins_list,
             plugins::plugin_sources,

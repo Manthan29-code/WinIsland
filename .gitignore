@@ -16,3 +16,6 @@ WinIsland_doc/*
 
 # Built plugin packages (`island-plugin index`); published as release assets, not committed
 examples/plugins/packages/
+*.tauri/*
+.tauri/
+*.key
