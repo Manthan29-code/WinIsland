@@ -60,10 +60,8 @@ fn enabled(hub: &Hub) -> bool {
         .unwrap_or(true)
 }
 
+#[cfg(not(windows))]
 fn home_dir() -> Option<PathBuf> {
-    #[cfg(windows)]
-    let var = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"));
-    #[cfg(not(windows))]
     let var = std::env::var_os("HOME");
     var.map(PathBuf::from).filter(|p| !p.as_os_str().is_empty())
 }

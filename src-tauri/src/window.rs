@@ -26,7 +26,7 @@
 //! is inside one of the rects reported by the frontend.
 
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU8, AtomicU32, AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde::Deserialize;
@@ -137,11 +137,13 @@ fn set_file_drag(win: &WebviewWindow, on: bool) {
     FILE_DRAG.store(on, Ordering::Relaxed);
     let w = win.clone();
     let _ = win.run_on_main_thread(move || {
+        MAIN_PHASE.store(2, Ordering::Relaxed);
         if on {
             // WebView2 may have made new windows since the last drag: hook them too.
             crate::file_drop::hook(w.app_handle(), &w);
         }
         let Ok(hwnd) = w.hwnd() else {
+            MAIN_PHASE.store(0, Ordering::Relaxed);
             return;
         };
         // The subclass puts `WS_EX_NOACTIVATE` back unless a drag is on.
@@ -153,6 +155,7 @@ fn set_file_drag(win: &WebviewWindow, on: bool) {
                 GetWindowLongW(hwnd, GWL_EXSTYLE) & !(WS_EX_NOACTIVATE.0 as i32),
             );
         }
+        MAIN_PHASE.store(0, Ordering::Relaxed);
     });
 }
 
@@ -215,6 +218,15 @@ pub struct HitSnapshot {
     pub scale: f64,
 }
 
+/// Main-thread watchdog state (prints only when a 2s heartbeat is missed).
+static MAIN_PHASE: AtomicU8 = AtomicU8::new(0);
+static HIT_RECT_CALLS: AtomicU32 = AtomicU32::new(0);
+static HIT_TEST_TICK: AtomicU64 = AtomicU64::new(0);
+
+pub(crate) fn set_main_phase(phase: u8) {
+    MAIN_PHASE.store(phase, Ordering::Relaxed);
+}
+
 #[tauri::command]
 pub fn set_hit_rects(
     app: AppHandle,
@@ -222,6 +234,7 @@ pub fn set_hit_rects(
     rects: Vec<HitRect>,
     viewport_width: Option<f64>,
 ) {
+    HIT_RECT_CALLS.fetch_add(1, Ordering::Relaxed);
     let vw = viewport_width.unwrap_or(0.0);
     let scale = app
         .get_webview_window(ISLAND_LABEL)
@@ -267,6 +280,33 @@ pub fn is_interacting(app: &AppHandle) -> bool {
 }
 
 pub fn spawn_hit_test(app: AppHandle) {
+    let wd_app = app.clone();
+    std::thread::spawn(move || {
+        let ack = std::sync::Arc::new(AtomicU64::new(0));
+        let mut seq = 0u64;
+        loop {
+            std::thread::sleep(Duration::from_secs(2));
+            let hr = HIT_RECT_CALLS.swap(0, Ordering::Relaxed);
+            let done = ack.load(Ordering::Relaxed);
+            if done < seq {
+                let phase = MAIN_PHASE.load(Ordering::Relaxed);
+                let dragging = FILE_DRAG.load(Ordering::Relaxed);
+                let ht = HIT_TEST_TICK.load(Ordering::Relaxed);
+                eprintln!(
+                    "[watchdog] MAIN_STUCK(missed={}) phase={phase} file_drag={dragging} hit_rects_2s={hr} ht_tick={ht}",
+                    seq - done
+                );
+            }
+            if let Some(win) = wd_app.get_webview_window(ISLAND_LABEL) {
+                seq += 1;
+                let n = seq;
+                let a = ack.clone();
+                let _ = win.run_on_main_thread(move || {
+                    a.store(n, Ordering::Relaxed);
+                });
+            }
+        }
+    });
     std::thread::spawn(move || {
         let mut ignoring: Option<bool> = None;
         let mut hovering = false;
@@ -282,6 +322,7 @@ pub fn spawn_hit_test(app: AppHandle) {
         let mut sleep_ms = 25u64;
         loop {
             std::thread::sleep(Duration::from_millis(sleep_ms));
+            HIT_TEST_TICK.fetch_add(1, Ordering::Relaxed);
             let Some(win) = app.get_webview_window(ISLAND_LABEL) else {
                 sleep_ms = 250;
                 continue;
@@ -375,7 +416,9 @@ pub fn spawn_hit_test(app: AppHandle) {
                         ignoring = Some(ignore);
                         let w = win.clone();
                         let _ = win.run_on_main_thread(move || {
+                            MAIN_PHASE.store(1, Ordering::Relaxed);
                             let _ = w.set_ignore_cursor_events(ignore);
+                            MAIN_PHASE.store(0, Ordering::Relaxed);
                         });
                     }
                 }

@@ -1,11 +1,11 @@
 import { DownloadIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Block, Desc, Divider, Row } from "../../components/ui/card";
 import { Segmented } from "../../components/ui/form";
 import { useProvider } from "../../core/bridge";
 import { useT } from "../../core/i18n";
 import { setSetting, useSetting } from "../../core/settings";
 import type { IslandModule, ModuleView } from "../../core/types";
-import { useNow } from "../ai-agents/common/format";
 import { DownloadsPanel } from "./DownloadsPanel";
 import { type DownloadRetention, downloadRetentionSetting, downloadSettings } from "./settings";
 import { DOWNLOADS_CYAN, DOWNLOADS_PROVIDER, type DownloadsState } from "./types";
@@ -48,9 +48,22 @@ export const downloadsModule: IslandModule = {
 		const showOnComplete = useSetting(downloadSettings.showOnComplete);
 		const items = state?.items ?? [];
 		const latest = items[0];
-		const fresh = !!latest && !latest.quiet && Date.now() - latest.downloadedAt < FLASH_MS;
-		const now = useNow(500, fresh);
-		const flashing = showOnComplete && !!latest && !latest.quiet && now - latest.downloadedAt < FLASH_MS;
+		const latestId = latest?.id;
+		const latestAt = latest?.downloadedAt ?? 0;
+		const latestQuiet = latest?.quiet ?? true;
+		const [now, setNow] = useState(() => Date.now());
+
+		useEffect(() => {
+			if (latestId === undefined || latestQuiet) return;
+			const current = Date.now();
+			setNow(current);
+			const remaining = Math.min(FLASH_MS, latestAt + FLASH_MS - current);
+			if (remaining <= 0) return;
+			const timer = window.setTimeout(() => setNow(Date.now()), remaining + 30);
+			return () => window.clearTimeout(timer);
+		}, [latestId, latestAt, latestQuiet]);
+
+		const flashing = showOnComplete && latestId !== undefined && !latestQuiet && now - latestAt < FLASH_MS;
 		const rows = Math.min(Math.max(items.length, 1), MAX_ROWS);
 
 		return {

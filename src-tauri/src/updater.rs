@@ -93,7 +93,7 @@ pub fn install_update(app: AppHandle) {
 /// Return the pending update version if one has been downloaded and is ready to install.
 #[tauri::command]
 pub fn pending_update(app: AppHandle) -> Option<String> {
-    app.state::<Pending>()
+    app.try_state::<Pending>()?
         .0
         .lock()
         .unwrap()

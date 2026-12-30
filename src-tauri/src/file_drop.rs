@@ -274,6 +274,7 @@ mod imp {
             pt: &POINTL,
             effect: *mut DROPEFFECT,
         ) -> windows::core::Result<()> {
+            crate::window::set_main_phase(3);
             let files = incoming(paths(data).is_some_and(|p| !p.is_empty()));
             self.files.store(files, Ordering::Relaxed);
             if files {
@@ -291,6 +292,7 @@ mod imp {
                     DROPEFFECT_NONE
                 }
             };
+            crate::window::set_main_phase(0);
             Ok(())
         }
 
@@ -300,6 +302,7 @@ mod imp {
             pt: &POINTL,
             effect: *mut DROPEFFECT,
         ) -> windows::core::Result<()> {
+            crate::window::set_main_phase(4);
             let files = self.files.load(Ordering::Relaxed);
             if files {
                 self.hover(pt);
@@ -311,14 +314,17 @@ mod imp {
                     DROPEFFECT_NONE
                 }
             };
+            crate::window::set_main_phase(0);
             Ok(())
         }
 
         fn DragLeave(&self) -> windows::core::Result<()> {
+            crate::window::set_main_phase(5);
             self.clear_hover();
             if self.files.swap(false, Ordering::Relaxed) {
                 self.emit(DropEvent::Leave);
             }
+            crate::window::set_main_phase(0);
             Ok(())
         }
 
@@ -329,9 +335,11 @@ mod imp {
             pt: &POINTL,
             effect: *mut DROPEFFECT,
         ) -> windows::core::Result<()> {
+            crate::window::set_main_phase(6);
             self.clear_hover();
             if !self.files.swap(false, Ordering::Relaxed) {
                 unsafe { *effect = DROPEFFECT_NONE };
+                crate::window::set_main_phase(0);
                 return Ok(());
             }
             let (x, y) = self.point(pt);
@@ -345,6 +353,7 @@ mod imp {
                     unsafe { *effect = DROPEFFECT_NONE };
                 }
             }
+            crate::window::set_main_phase(0);
             Ok(())
         }
     }
