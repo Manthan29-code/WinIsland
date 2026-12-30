@@ -104,6 +104,14 @@ pub fn run() {
                 window::make_overlay(&win);
                 display::place(&win)?;
                 win.set_ignore_cursor_events(true)?;
+                let hide_from_capture = handle
+                    .state::<settings::Settings>()
+                    .get("island.hideFromCapture")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false);
+                if hide_from_capture {
+                    let _ = win.set_content_protected(true);
+                }
                 win.show()?;
                 file_drop::hook(&handle, &win);
                 #[cfg(windows)]

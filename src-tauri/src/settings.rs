@@ -66,6 +66,7 @@ pub fn set_setting(app: AppHandle, key: String, value: Value) {
 
 /// Store and broadcast a setting (backend side of `setSetting`).
 pub fn set(app: &AppHandle, key: &str, value: Value) {
+    let hide_capture = (key == "island.hideFromCapture").then(|| value.as_bool().unwrap_or(false));
     let settings = app.state::<Settings>();
     let snapshot = {
         let mut data = settings.data.lock().unwrap();
@@ -77,6 +78,10 @@ pub fn set(app: &AppHandle, key: &str, value: Value) {
     if key == crate::tray::HIDDEN_KEY {
         crate::tray::sync_hidden(app);
         crate::memory::sync_island(app);
+    } else if let Some(on) = hide_capture
+        && let Some(win) = app.get_webview_window(crate::window::ISLAND_LABEL)
+    {
+        let _ = win.set_content_protected(on);
     }
 }
 

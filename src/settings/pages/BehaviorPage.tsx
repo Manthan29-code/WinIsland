@@ -17,7 +17,7 @@ import { Toggle, ToggleRow } from "../components/Toggle";
 /** How the island opens, closes and hides. */
 export function BehaviorPage({ values }: { values: Record<string, unknown> }) {
 	const t = useT();
-	const { openOn, closeOn, hideInFullscreen } = behaviorSettings;
+	const { openOn, closeOn, hideInFullscreen, hideFromCapture } = behaviorSettings;
 	return (
 		<>
 			<Title>{t("behavior.title")}</Title>
@@ -46,6 +46,7 @@ export function BehaviorPage({ values }: { values: Record<string, unknown> }) {
 			<Card>
 				<TuckRow values={values} />
 				<ToggleRow def={hideInFullscreen} value={readSetting(values, hideInFullscreen)} />
+				<ToggleRow def={hideFromCapture} value={readSetting(values, hideFromCapture)} />
 				<ToggleRow def={monitorSettings.avoidMaximized} value={readSetting(values, monitorSettings.avoidMaximized)} />
 			</Card>
 		</>

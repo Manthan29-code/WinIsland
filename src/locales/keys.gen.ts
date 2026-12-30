@@ -19,6 +19,8 @@ export type MessageKey =
 	| "settings.language.auto"
 	| "settings.hideInFullscreen.label"
 	| "settings.hideInFullscreen.desc"
+	| "settings.hideFromCapture.label"
+	| "settings.hideFromCapture.desc"
 	| "settings.monitor.label"
 	| "settings.monitor.desc"
 	| "settings.monitor.auto"

@@ -48,7 +48,11 @@ export function NotificationsPanel({ state }: { state: NotificationsState | unde
 				)}
 			</div>
 			{items.length === 0 ? (
-				<Empty>{t("notifications.empty")}</Empty>
+				<Empty>
+					{state?.access && state.access !== "allowed"
+						? t(`notifications.access.${state.access}`)
+						: t("notifications.empty")}
+				</Empty>
 			) : (
 				<SnapScroll
 					stepHeight={CARD_H}

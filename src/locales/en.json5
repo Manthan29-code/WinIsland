@@ -45,6 +45,10 @@
       label: "Hide in fullscreen",
       desc: "Hides the island while a game, video or app is fullscreen.",
     },
+    hideFromCapture: {
+      label: "Hide from screen sharing",
+      desc: "Hides the island from Zoom, Meet, Teams, and screen recorders.",
+    },
     monitor: {
       label: "Monitor",
       desc: "Where the island lives. Automatic follows the primary monitor set in Windows.",

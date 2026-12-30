@@ -129,6 +129,12 @@ export const behaviorSettings = {
 		description: "settings.hideInFullscreen.desc",
 		default: true,
 	} satisfies SettingDef,
+	hideFromCapture: {
+		key: "island.hideFromCapture",
+		label: "settings.hideFromCapture.label",
+		description: "settings.hideFromCapture.desc",
+		default: false,
+	} satisfies SettingDef,
 };
 
 /** Before `island.openOn`, a boolean said whether hovering expands the island. */
