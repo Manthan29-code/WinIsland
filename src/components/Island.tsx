@@ -128,7 +128,7 @@ export function Island() {
 				>
 					<motion.div
 						className={cn(
-							"pointer-events-auto relative touch-none",
+							"pointer-events-auto relative touch-none transition-[margin] duration-200",
 							// Only while dragging: left on, Chromium stops snapping the layer to whole pixels and the text blurs.
 							drag.dragging && "cursor-grabbing will-change-transform **:cursor-grabbing",
 						)}

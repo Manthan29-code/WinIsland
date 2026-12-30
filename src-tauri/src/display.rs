@@ -63,13 +63,50 @@ fn wants_taskbar(app: &AppHandle) -> bool {
     )
 }
 
-/// Height (logical px) of the taskbar along `monitor`'s bottom edge: what the
-/// work area leaves out there.
+/// Height (logical px) of the taskbar along `monitor`'s bottom edge: uses the
+/// live `Shell_TrayWnd` rect on Windows so auto-hide taskbars report their
+/// current height when slid up and `0` when hidden.
 fn taskbar_band(monitor: &Monitor) -> f64 {
     let bottom = monitor.position().y + monitor.size().height as i32;
     let work = monitor.work_area();
     let work_bottom = work.position.y + work.size.height as i32;
-    band_or_default((bottom - work_bottom) as f64 / monitor.scale_factor())
+    let work_band = band_or_default((bottom - work_bottom) as f64 / monitor.scale_factor());
+    if work_band > 0.0 {
+        return work_band;
+    }
+    #[cfg(windows)]
+    if let Some(live) = live_taskbar_band(monitor) {
+        return live;
+    }
+    0.0
+}
+
+#[cfg(windows)]
+fn live_taskbar_band(monitor: &Monitor) -> Option<f64> {
+    use windows::Win32::Foundation::RECT;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        FindWindowW, GetWindowRect, IsWindowVisible,
+    };
+    use windows::core::w;
+
+    let hwnd = unsafe { FindWindowW(w!("Shell_TrayWnd"), None) }.ok()?;
+    if unsafe { !IsWindowVisible(hwnd).as_bool() } {
+        return Some(0.0);
+    }
+    let mut rect = RECT::default();
+    unsafe { GetWindowRect(hwnd, &mut rect) }.ok()?;
+    let m_left = monitor.position().x;
+    let m_right = m_left + monitor.size().width as i32;
+    if rect.right <= m_left || rect.left >= m_right {
+        return Some(0.0);
+    }
+    let m_bottom = monitor.position().y + monitor.size().height as i32;
+    let visible_px = (m_bottom - rect.top).clamp(0, rect.bottom - rect.top);
+    // Auto-hidden taskbars often leave a 1-2px trigger strip at the bottom.
+    if visible_px <= 4 {
+        return Some(0.0);
+    }
+    Some(band_or_default(visible_px as f64 / monitor.scale_factor()))
 }
 
 /// An auto-hidden taskbar (or one on another edge) leaves no gap at the bottom.
