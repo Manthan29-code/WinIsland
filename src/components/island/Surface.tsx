@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, type Transition } from "motion/react";
+import { AnimatePresence, type HTMLMotionProps, motion, type Transition } from "motion/react";
 import type { ReactNode } from "react";
 import type { Appearance } from "../../core/appearance";
 import { cn } from "../../core/cn";
@@ -15,6 +15,7 @@ export function Surface({
 	contentKey,
 	rim,
 	flat,
+	hoverProps,
 	children,
 }: {
 	g: Geo;
@@ -25,6 +26,7 @@ export function Surface({
 	transition: Transition;
 	contentKey: string;
 	rim: ReactNode;
+	hoverProps?: Pick<HTMLMotionProps<"div">, "onPointerEnter" | "onPointerLeave" | "onMouseEnter" | "onMouseLeave">;
 	children: ReactNode;
 }) {
 	const windows = look.style === "windows";
@@ -33,6 +35,7 @@ export function Surface({
 			data-glass
 			// The taskbar's own backdrop shows through: no glass of ours.
 			{...(flat ? { "data-glass-off": true } : {})}
+			{...hoverProps}
 			className={cn(
 				"absolute inset-0 overflow-hidden bg-island shadow-[0_14px_34px_-14px_rgba(0,0,0,0.7)] transition-shadow duration-400 ease-[ease]",
 				big && "shadow-[0_26px_60px_-18px_rgba(0,0,0,0.85),inset_0_-1px_0_rgba(255,255,255,0.06)]",

@@ -13,24 +13,38 @@ interface BubbleProps {
 	onOpen: (moduleId: string) => void;
 }
 
-/** Modules with an `ambient` glyph, as bubbles left of the resting island. */
+/** Modules with an `ambient` glyph, as bubbles left or right of the resting island. */
 export function AmbientBubbles({
 	entries,
+	side = "left",
 	visible,
 	shrunk,
 	...bubble
-}: BubbleProps & { entries: ModuleEntry[]; visible: boolean; shrunk: boolean }) {
+}: BubbleProps & { entries: ModuleEntry[]; side?: "left" | "right"; visible: boolean; shrunk: boolean }) {
+	const filtered = entries.filter((e) => e.view.ambient && (e.view.ambientSide ?? "left") === side);
 	return (
-		<div className="pointer-events-none absolute top-0 right-[calc(100%+10px)] flex flex-row-reverse gap-2">
+		<div
+			className={
+				side === "right"
+					? "pointer-events-none absolute top-1/2 left-[calc(100%+10px)] flex -translate-y-1/2 flex-row items-center gap-2"
+					: "pointer-events-none absolute top-1/2 right-[calc(100%+10px)] flex -translate-y-1/2 flex-row-reverse items-center gap-2"
+			}
+		>
 			<AnimatePresence>
 				{visible &&
-					entries
-						.filter((e) => e.view.ambient)
-						.map(({ module, view }) => (
-							<Bubble key={module.id} id={module.id} ambient from={40} scale={shrunk ? 0.84 : 1} layout {...bubble}>
-								{view.ambient}
-							</Bubble>
-						))}
+					filtered.map(({ module, view }) => (
+						<Bubble
+							key={module.id}
+							id={module.id}
+							ambient
+							from={side === "right" ? -40 : 40}
+							scale={shrunk ? 0.84 : 1}
+							layout
+							{...bubble}
+						>
+							{view.ambient}
+						</Bubble>
+					))}
 			</AnimatePresence>
 		</div>
 	);
@@ -50,9 +64,9 @@ export function SecondaryBubble({ entry, ...bubble }: BubbleProps & { entry: Mod
 }
 
 const bubble = tv({
-	base: "absolute top-0 left-[calc(100%+10px)] grid size-9.5 place-items-center rounded-full bg-island shadow-[0_10px_24px_-12px_rgba(0,0,0,0.7)]",
+	base: "absolute top-1/2 left-[calc(100%+10px)] grid min-h-8 min-w-8 -translate-y-1/2 place-items-center rounded-full bg-island shadow-[0_10px_24px_-12px_rgba(0,0,0,0.7)]",
 	variants: {
-		ambient: { true: "pointer-events-auto relative left-auto flex-none origin-top" },
+		ambient: { true: "pointer-events-auto relative top-auto left-auto translate-y-0 flex-none origin-center" },
 		flat: { true: "rounded-md bg-transparent shadow-none transition-[background-color] duration-200 hover:bg-white/8" },
 	},
 });

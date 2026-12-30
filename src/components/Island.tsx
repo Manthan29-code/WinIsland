@@ -61,7 +61,9 @@ export function Island() {
 		: ctl.launcher
 			? launcherSize(ctl.entries.length)
 			: focused?.view.expandedSize;
-	const ambientCount = ctl.entries.filter((e) => e.view.ambient).length;
+	const leftAmbientCount = ctl.entries.filter((e) => e.view.ambient && (e.view.ambientSide ?? "left") === "left").length;
+	const rightAmbientCount = ctl.entries.filter((e) => e.view.ambient && e.view.ambientSide === "right").length;
+	const ambientCount = leftAmbientCount + rightAmbientCount;
 	// In the taskbar with nothing going on, the ambient bubbles stand on their own: no empty button beside them.
 	const bare = v.docked && mode === "idle" && ambientCount > 0;
 	const shape = geometry(v, look, mode, bigSize, primary);
@@ -70,13 +72,13 @@ export function Island() {
 	const hidden = mode === "hidden";
 	const swallowed = mode === "swallowed";
 	const resting = mode === "compact" || mode === "idle";
-	const showSecondary = mode === "compact" && secondary !== undefined;
+	const showSecondary = mode === "compact" && secondary !== undefined && rightAmbientCount === 0;
 	const transition = big ? v.expandSpring : v.shellSpring;
 
 	const drag = useIslandDrag({
 		width: g.width,
-		leftExtra: g.ear + (resting ? ambientWidth(ambientCount) : 0),
-		rightExtra: g.ear + (showSecondary ? BUBBLE_GAP + BUBBLE : 0),
+		leftExtra: g.ear + (resting ? ambientWidth(leftAmbientCount) : 0),
+		rightExtra: g.ear + (resting ? ambientWidth(rightAmbientCount) : 0) + (showSecondary ? BUBBLE_GAP + BUBBLE : 0),
 		canReturn: !big,
 		docked: v.docked,
 		onDragChange: ctl.lockHover,
@@ -133,7 +135,6 @@ export function Island() {
 							drag.dragging && "cursor-grabbing will-change-transform **:cursor-grabbing",
 						)}
 						{...(hidden || swallowed || bare ? {} : { "data-hit": true })}
-						{...ctl.domHover}
 						style={{ ...drag.style, [v.docked ? "marginBottom" : "marginTop"]: v.edge }}
 						onPointerDown={drag.onPointerDown}
 						onClickCapture={drag.onClickCapture}
@@ -173,11 +174,21 @@ export function Island() {
 							</>
 						)}
 
-						<Surface g={g} big={big} flat={flat} look={look} transition={transition} contentKey={content.key} rim={rim}>
+						<Surface
+							g={g}
+							big={big}
+							flat={flat}
+							look={look}
+							transition={transition}
+							contentKey={content.key}
+							rim={rim}
+							hoverProps={ctl.domHover}
+						>
 							{content.node}
 						</Surface>
 
-						<AmbientBubbles entries={ctl.entries} visible={resting} shrunk={mode === "idle" && !windows} {...bubble} />
+						<AmbientBubbles entries={ctl.entries} side="left" visible={resting} shrunk={mode === "idle" && !windows} {...bubble} />
+						<AmbientBubbles entries={ctl.entries} side="right" visible={resting} shrunk={mode === "idle" && !windows} {...bubble} />
 						<SecondaryBubble entry={showSecondary ? secondary : undefined} {...bubble} />
 					</motion.div>
 				</motion.div>

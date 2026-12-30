@@ -20,11 +20,13 @@ export interface ModuleView {
 		width?: number;
 	};
 	/**
-	 * Persistent bubble on the island's left while it is collapsed, shown even
-	 * when the module isn't `active` (e.g. a counter). Clicking it opens the
-	 * module's tab.
+	 * Persistent bubble on the island's left (or right via `ambientSide`) while
+	 * collapsed, shown even when the module isn't `active`. Clicking it opens
+	 * the module's tab.
 	 */
 	ambient?: ReactNode;
+	/** Which side of the collapsed island `ambient` sits on (default `"left"`). */
+	ambientSide?: "left" | "right";
 	/** Full panel shown on hover / peek. */
 	expanded: ReactNode;
 	/** Panel size in px (default 560×190). */

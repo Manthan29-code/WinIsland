@@ -5,6 +5,7 @@ import { askModule } from "./ask";
 import { clipboardModule } from "./clipboard";
 import { clockModule } from "./clock";
 import { downloadsModule } from "./downloads";
+import { eyecareModule } from "./eyecare";
 import { findModule } from "./find";
 import { githubModule } from "./github";
 import { hydrationModule } from "./hydration";
@@ -36,6 +37,7 @@ export const modules: IslandModule[] = [
 	downloadsModule,
 	githubModule,
 	hydrationModule,
+	eyecareModule,
 	monitorModule,
 	clockModule,
 	privacyModule,

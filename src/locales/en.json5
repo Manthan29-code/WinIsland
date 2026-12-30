@@ -220,6 +220,39 @@
     },
   },
 
+  // 20-20-20 Eye Care module
+  eyecare: {
+    title: "20-20-20 Eye Care",
+    ruleDesc: "Every 20 minutes, look 20 feet away for 20 seconds.",
+    ready: "Ready to start",
+    focusing: "Focus session",
+    paused: "Timer paused",
+    lookAway: "Look 20 ft away",
+    start: "Start",
+    pause: "Pause",
+    resume: "Resume",
+    reset: "Reset",
+    testBreak: "20s break",
+    skipBreak: "Skip break",
+    side: {
+      label: "Circle position",
+      desc: "Place the countdown circle on the left or right of the island.",
+      left: "Left",
+      right: "Right",
+    },
+    size: {
+      label: "Circle size",
+      desc: "Adjust the size of the countdown circle.",
+      sm: "Small",
+      md: "Medium",
+      lg: "Large",
+    },
+    sound: {
+      label: "Break chime",
+      desc: "Play a gentle chime when the 20-second break starts and ends.",
+    },
+  },
+
   // Hydration reminder module
   hydration: {
     title: "Hydration reminder",
