@@ -105,7 +105,9 @@ export function useIslandController(modules: IslandModule[]) {
 	const onPointer = useCallback(
 		(inside: boolean) => {
 			reveal.onPointer(inside);
-			hover.onPointer(inside);
+			// Only collapse from the native hit-test loop; expansion is driven
+			// by `domHover` on `Surface` so hovering side bubbles doesn't expand the pill.
+			if (!inside) hover.onPointer(false);
 		},
 		[reveal.onPointer, hover.onPointer],
 	);
@@ -138,18 +140,19 @@ export function useIslandController(modules: IslandModule[]) {
 		setPinned: hover.setPin,
 		lockHover: hover.lockHover,
 		onWheel,
-		/** Browser-only hover handlers (Tauri uses the backend hit-test). */
-		domHover: isTauri
-			? {}
-			: {
-					onMouseEnter: () => onPointer(true),
-					// Moving onto a plugin's iframe "leaves" the page; the pointer is still over the island.
-					onMouseLeave: (e: MouseEvent<HTMLElement>) => {
-						const r = e.currentTarget.getBoundingClientRect();
-						const inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
-						if (!inside) onPointer(false);
-					},
-				},
+		/**
+		 * Surface hover handlers (used in both Tauri and browser so entering
+		 * side bubbles does not trigger hover-expansion of the main pill).
+		 */
+		domHover: {
+			onMouseEnter: () => hover.onPointer(true),
+			// Moving onto a plugin's iframe "leaves" the page; the pointer is still over the island.
+			onMouseLeave: (e: MouseEvent<HTMLElement>) => {
+				const r = e.currentTarget.getBoundingClientRect();
+				const inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+				if (!inside) hover.onPointer(false);
+			},
+		},
 	};
 }
 

@@ -15,6 +15,7 @@ export function Surface({
 	contentKey,
 	rim,
 	flat,
+	alert,
 	hoverProps,
 	children,
 }: {
@@ -22,6 +23,7 @@ export function Surface({
 	big: boolean;
 	/** In the taskbar at rest: no fill of its own, like the taskbar's buttons (a highlight on hover). */
 	flat: boolean;
+	alert?: boolean;
 	look: Appearance;
 	transition: Transition;
 	contentKey: string;
@@ -30,6 +32,12 @@ export function Surface({
 	children: ReactNode;
 }) {
 	const windows = look.style === "windows";
+	const alertStyle = alert
+		? {
+				backgroundColor: "rgba(69, 10, 10, 0.96)",
+				boxShadow: "0 0 28px 2px rgba(255, 59, 48, 0.65), 0 14px 34px -10px rgba(255, 59, 48, 0.5)",
+			}
+		: undefined;
 	return (
 		<motion.div
 			data-glass
@@ -41,7 +49,7 @@ export function Surface({
 				big && "shadow-[0_26px_60px_-18px_rgba(0,0,0,0.85),inset_0_-1px_0_rgba(255,255,255,0.06)]",
 				flat && "bg-transparent shadow-none transition-[background-color] duration-200 hover:bg-white/8",
 			)}
-			style={windows && !flat ? glowStyle(look) : undefined}
+			style={alertStyle ?? (windows && !flat ? glowStyle(look) : undefined)}
 			initial={false}
 			animate={cornerRadius(g, windows)}
 			transition={transition}

@@ -178,6 +178,7 @@ export function Island() {
 							g={g}
 							big={big}
 							flat={flat}
+							alert={mode === "compact" && primary?.module.id === "eyecare"}
 							look={look}
 							transition={transition}
 							contentKey={content.key}
