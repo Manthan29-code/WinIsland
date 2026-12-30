@@ -823,9 +823,14 @@ impl CopilotProvider {
                 continue;
             }
             let len = meta.len();
-            let hit = cache
-                .get(&path)
-                .is_some_and(|c| c.mtime_ms == mtime && c.len == len);
+            let hit = cache.get(&path).is_some_and(|c| {
+                c.mtime_ms == mtime
+                    && c.len == len
+                    && c.session.as_ref().is_none_or(|s| {
+                        s.status != "working"
+                            || (vscode_running && now.saturating_sub(s.last_event_at) < WORKING_WINDOW_MS)
+                    })
+            });
             if !hit {
                 if let Some((session, response_times)) =
                     parse_session_file(&path, project, cwd, now, vscode_running)
@@ -858,9 +863,14 @@ impl CopilotProvider {
                 continue;
             }
             let len = meta.len();
-            let hit = cache
-                .get(&path)
-                .is_some_and(|c| c.mtime_ms == mtime && c.len == len);
+            let hit = cache.get(&path).is_some_and(|c| {
+                c.mtime_ms == mtime
+                    && c.len == len
+                    && c.session.as_ref().is_none_or(|s| {
+                        s.status != "working"
+                            || (vscode_running && now.saturating_sub(s.last_event_at) < WORKING_WINDOW_MS)
+                    })
+            });
             if !hit {
                 if let Some((session, response_times)) =
                     parse_agent_events(&path, mtime, now, vscode_running)

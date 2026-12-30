@@ -222,6 +222,7 @@ pub struct HitSnapshot {
 static MAIN_PHASE: AtomicU8 = AtomicU8::new(0);
 static HIT_RECT_CALLS: AtomicU32 = AtomicU32::new(0);
 static HIT_TEST_TICK: AtomicU64 = AtomicU64::new(0);
+static HT_STEP: AtomicU8 = AtomicU8::new(0);
 
 pub(crate) fn set_main_phase(phase: u8) {
     MAIN_PHASE.store(phase, Ordering::Relaxed);
@@ -292,8 +293,9 @@ pub fn spawn_hit_test(app: AppHandle) {
                 let phase = MAIN_PHASE.load(Ordering::Relaxed);
                 let dragging = FILE_DRAG.load(Ordering::Relaxed);
                 let ht = HIT_TEST_TICK.load(Ordering::Relaxed);
+                let step = HT_STEP.load(Ordering::Relaxed);
                 eprintln!(
-                    "[watchdog] MAIN_STUCK(missed={}) phase={phase} file_drag={dragging} hit_rects_2s={hr} ht_tick={ht}",
+                    "[watchdog] MAIN_STUCK(missed={}) phase={phase} file_drag={dragging} hit_rects_2s={hr} ht_tick={ht} ht_step={step}",
                     seq - done
                 );
             }
@@ -321,8 +323,10 @@ pub fn spawn_hit_test(app: AppHandle) {
         let mut under_taskbar = false;
         let mut sleep_ms = 25u64;
         loop {
+            HT_STEP.store(1, Ordering::Relaxed);
             std::thread::sleep(Duration::from_millis(sleep_ms));
             HIT_TEST_TICK.fetch_add(1, Ordering::Relaxed);
+            HT_STEP.store(2, Ordering::Relaxed);
             let Some(win) = app.get_webview_window(ISLAND_LABEL) else {
                 sleep_ms = 250;
                 continue;
@@ -335,6 +339,7 @@ pub fn spawn_hit_test(app: AppHandle) {
             // Fullscreen check is cheaper to run a few times per second.
             let mut fullscreen_left = false;
             if tick.is_multiple_of(12) {
+                HT_STEP.store(3, Ordering::Relaxed);
                 hide_in_fullscreen = app
                     .state::<crate::settings::Settings>()
                     .get("island.hideInFullscreen")
@@ -363,9 +368,11 @@ pub fn spawn_hit_test(app: AppHandle) {
             }
             tick = tick.wrapping_add(1);
             if tick.is_multiple_of(4) {
+                HT_STEP.store(4, Ordering::Relaxed);
                 track_foreground(&app);
             }
 
+            HT_STEP.store(5, Ordering::Relaxed);
             let fg = foreground_window();
             let fg_changed = fg != last_fg;
             last_fg = fg;
@@ -373,6 +380,7 @@ pub fn spawn_hit_test(app: AppHandle) {
             let interaction_changed = island_interactive != was_interactive;
             was_interactive = island_interactive;
             if island_interactive {
+                HT_STEP.store(6, Ordering::Relaxed);
                 ensure_topmost(
                     &win,
                     fg_changed || fullscreen_left || interaction_changed || under_taskbar,
@@ -380,6 +388,7 @@ pub fn spawn_hit_test(app: AppHandle) {
                 under_taskbar = false;
             }
 
+            HT_STEP.store(7, Ordering::Relaxed);
             let dragging = app.state::<DragState>().0.load(Ordering::Relaxed);
             let over_island = cursor_inside(&app, &win, 0.0);
             let inside = island_interactive && (dragging || over_island);
@@ -408,6 +417,7 @@ pub fn spawn_hit_test(app: AppHandle) {
                 set_file_drag(&win, file_drag);
             }
 
+            HT_STEP.store(8, Ordering::Relaxed);
             match click_through(crate::file_drop::is_outgoing(), inside, drop_zone) {
                 // Set it again from scratch once the drag is over.
                 None => ignoring = None,
@@ -424,10 +434,12 @@ pub fn spawn_hit_test(app: AppHandle) {
                 }
             }
             if inside != hovering {
+                HT_STEP.store(9, Ordering::Relaxed);
                 hovering = inside;
                 HOVERING.store(inside, Ordering::Relaxed);
                 let _ = app.emit(HOVER_EVENT, inside);
             }
+            HT_STEP.store(10, Ordering::Relaxed);
             sleep_ms = if inside || dragging || drop_zone || cursor_near_strip(&win) {
                 25
             } else {
