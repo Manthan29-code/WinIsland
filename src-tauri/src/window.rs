@@ -336,6 +336,10 @@ pub fn spawn_hit_test(app: AppHandle) {
                 continue;
             }
 
+            let docked = crate::display::docked_to_taskbar();
+            if docked {
+                under_taskbar = taskbar_above(&win);
+            }
             // Fullscreen check is cheaper to run a few times per second.
             let mut fullscreen_left = false;
             if tick.is_multiple_of(12) {
@@ -352,8 +356,6 @@ pub fn spawn_hit_test(app: AppHandle) {
                     let _ = app.emit(FULLSCREEN_EVENT, fs);
                 }
                 // In the taskbar there's nothing to get out of the way of.
-                let docked = crate::display::docked_to_taskbar();
-                under_taskbar = docked && taskbar_above(&win);
                 let covered = if docked {
                     Some(false)
                 } else {

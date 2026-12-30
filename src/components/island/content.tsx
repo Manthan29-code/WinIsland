@@ -4,7 +4,7 @@ import { cn } from "../../core/cn";
 import { dropPicker } from "../../core/island";
 import { type IslandController, LAUNCHER } from "../../core/useIslandController";
 import { IdleClock } from "../IdleClock";
-import { CameraDot, MicDot, PrivacyDots, usePrivacyDots } from "../PrivacyDots";
+import { PrivacyDots } from "../PrivacyDots";
 import { DropPicker } from "./DropPicker";
 import type { Variant } from "./geometry";
 import { Launcher } from "./Launcher";
@@ -75,13 +75,6 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 
 	// The taskbar has its own clock: at rest the island is just its glyph, a tiny island.
 	// While the mic or camera is in use, the dots take its place so they stay visible at rest.
-	if (v.docked && (mode === "idle" || mode === "swallowed")) {
-		return {
-			key: "dock",
-			node: <DockedRest />,
-		};
-	}
-
 	if (windows && look.idleClock && (mode === "idle" || mode === "swallowed")) {
 		return { key: "clock", node: <IdleClock /> };
 	}
@@ -99,22 +92,4 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 	}
 
 	return { key: "idle", node: null };
-}
-
-/** Resting taskbar glyph, swapped for the privacy dots while the mic or camera is in use. */
-function DockedRest() {
-	const { mic, camera } = usePrivacyDots();
-	if (mic || camera) {
-		return (
-			<div className="flex h-full items-center justify-center gap-1.5">
-				{mic && <MicDot />}
-				{camera && <CameraDot />}
-			</div>
-		);
-	}
-	return (
-		<div className="grid h-full place-items-center">
-			<span className="h-2 w-5 rounded-full bg-white/80 shadow-[0_0_0_1px_rgba(255,255,255,0.12)]" />
-		</div>
-	);
 }

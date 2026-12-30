@@ -81,18 +81,22 @@ export const BUBBLE_GAP = 10;
 const AMBIENT_GAP = 8;
 
 export function variantOf(look: Appearance, dock?: Dock): Variant {
-	if (look.style !== "windows") return DYNAMIC;
+	if (look.style !== "windows") {
+		if (!dock?.taskbar) return DYNAMIC;
+		return {
+			...DYNAMIC,
+			docked: true,
+			edge: dock.band,
+		};
+	}
 	const bottomTabs = look.tabsPosition === "bottom";
 	const windows = { ...WINDOWS, tabsAtBottom: bottomTabs, tabBar: bottomTabs ? 26 : 40 };
 	if (!dock?.taskbar) return windows;
-	// The compact island centered in the taskbar's band; it opens upward from there.
+	// Float just above the taskbar so it works cleanly with both fixed and auto-hide taskbars.
 	return {
 		...windows,
 		docked: true,
-		edge: Math.max(2, (dock.band - WINDOWS.compact.height) / 2),
-		idle: DOCKED_IDLE,
-		compact: { ...WINDOWS.compact, radius: DOCKED_RADIUS },
-		expanded: { ...WINDOWS.expanded, radius: DOCKED_FLYOUT_RADIUS },
+		edge: dock.band + 8,
 	};
 }
 
@@ -104,8 +108,7 @@ export function variantOf(look: Appearance, dock?: Dock): Variant {
 export function shiftY(v: Variant, g: Geo, mode: IslandMode): number {
 	if (v.docked) {
 		if (mode === "hidden") return g.height + 12 + v.edge;
-		const lift = Math.max(0, v.compact.height - g.height) / 2;
-		return lift ? -lift : 0;
+		return 0;
 	}
 	if (mode === "hidden") return -g.height - 12 - v.edge;
 	if (mode === "tucked") return Math.min(0, TUCKED_EDGE - v.edge);
@@ -126,7 +129,6 @@ export function geometry(
 		case "hidden":
 		case "swallowed":
 		case "idle":
-			if (v.docked) return v.idle;
 			return look.style === "windows" && !look.idleClock ? WINDOWS_BARE_IDLE : v.idle;
 		case "compact":
 			return { ...v.compact, width: primary?.view.compact?.width ?? v.compact.width };
@@ -144,13 +146,22 @@ export function ambientWidth(count: number) {
 	return count ? BUBBLE_GAP + count * BUBBLE + (count - 1) * AMBIENT_GAP : 0;
 }
 
-/** CSS corner radii: the notch-like look hangs from the top, so only its bottom is round. */
-export function cornerRadius(g: Geo, windows: boolean) {
-	const top = windows ? g.radius : 0;
+/** CSS corner radii: the notch-like look hangs from the edge, so only its inner side is round. */
+export function cornerRadius(g: Geo, windows: boolean, docked = false) {
+	if (windows) {
+		return {
+			borderTopLeftRadius: g.radius,
+			borderTopRightRadius: g.radius,
+			borderBottomLeftRadius: g.radius,
+			borderBottomRightRadius: g.radius,
+		};
+	}
+	const top = docked ? g.radius : 0;
+	const bottom = docked ? 0 : g.radius;
 	return {
 		borderTopLeftRadius: top,
 		borderTopRightRadius: top,
-		borderBottomLeftRadius: g.radius,
-		borderBottomRightRadius: g.radius,
+		borderBottomLeftRadius: bottom,
+		borderBottomRightRadius: bottom,
 	};
 }

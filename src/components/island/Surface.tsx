@@ -15,6 +15,7 @@ export function Surface({
 	contentKey,
 	rim,
 	flat,
+	docked,
 	alert,
 	hoverProps,
 	children,
@@ -23,6 +24,7 @@ export function Surface({
 	big: boolean;
 	/** In the taskbar at rest: no fill of its own, like the taskbar's buttons (a highlight on hover). */
 	flat: boolean;
+	docked?: boolean;
 	alert?: boolean;
 	look: Appearance;
 	transition: Transition;
@@ -51,7 +53,7 @@ export function Surface({
 			)}
 			style={alertStyle ?? (windows && !flat ? glowStyle(look) : undefined)}
 			initial={false}
-			animate={cornerRadius(g, windows)}
+			animate={cornerRadius(g, windows, docked)}
 			transition={transition}
 		>
 			<AnimatePresence mode="popLayout" initial={false}>

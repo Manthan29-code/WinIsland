@@ -63,11 +63,9 @@ export function Island() {
 			: focused?.view.expandedSize;
 	const leftAmbientCount = ctl.entries.filter((e) => e.view.ambient && (e.view.ambientSide ?? "left") === "left").length;
 	const rightAmbientCount = ctl.entries.filter((e) => e.view.ambient && e.view.ambientSide === "right").length;
-	const ambientCount = leftAmbientCount + rightAmbientCount;
-	// In the taskbar with nothing going on, the ambient bubbles stand on their own: no empty button beside them.
-	const bare = v.docked && mode === "idle" && ambientCount > 0;
+	// Keep the pill visible in taskbar/bottom mode (both fixed and collapsible taskbars).
 	const shape = geometry(v, look, mode, bigSize, primary);
-	const g = bare ? { ...shape, width: 0 } : shape;
+	const g = shape;
 	const big = mode === "expanded" || mode === "peek";
 	const hidden = mode === "hidden";
 	const swallowed = mode === "swallowed";
@@ -101,18 +99,18 @@ export function Island() {
 
 	const content = islandContent(ctl, look, v);
 	const rim = windows ? <Rim look={look} /> : null;
-	// In the taskbar the resting island blends in like one of its buttons.
-	const flat = v.docked && !big;
+	// Keep the pill surface opaque at the bottom too so it stays visible on both fixed and collapsible taskbars.
+	const flat = false;
 	const bubble = { transition: v.shellSpring, rim, flat, onOpen: ctl.expand };
 
 	return (
 		<IslandContext.Provider value={api}>
 			<PluginBackgrounds />
-			{/* At the top it hangs from the edge, centered; in the taskbar it stands on the bottom, from the left. */}
+			{/* At the top it hangs from the edge, centered; at the bottom it stands centered too. */}
 			<div
 				className={cn(
-					"pointer-events-none fixed inset-0 flex",
-					v.docked ? "items-end justify-start" : "items-start justify-center",
+					"pointer-events-none fixed inset-0 flex justify-center",
+					v.docked ? "items-end" : "items-start",
 				)}
 			>
 				{/* The tray's black hole: the island spins into its own center and comes back out. */}
@@ -134,7 +132,7 @@ export function Island() {
 							// Only while dragging: left on, Chromium stops snapping the layer to whole pixels and the text blurs.
 							drag.dragging && "cursor-grabbing will-change-transform **:cursor-grabbing",
 						)}
-						{...(hidden || swallowed || bare ? {} : { "data-hit": true })}
+						{...(hidden || swallowed ? {} : { "data-hit": true })}
 						style={{ ...drag.style, [v.docked ? "marginBottom" : "marginTop"]: v.edge }}
 						onPointerDown={drag.onPointerDown}
 						onClickCapture={drag.onClickCapture}
@@ -150,12 +148,17 @@ export function Island() {
 						transition={transition}
 						onClick={() => (resting || mode === "tucked") && ctl.expand()}
 					>
-						{/* Concave "ears" that blend the notch into the top edge of the screen. */}
+						{/* Concave "ears" that blend the notch into the screen/taskbar edge. */}
 						{!windows && (
 							<>
 								<motion.span
 									data-glass="earLeft"
-									className="pointer-events-none absolute top-0 right-full bg-[radial-gradient(circle_at_0_100%,transparent_70%,var(--island)_71%)]"
+									className={cn(
+										"pointer-events-none absolute right-full",
+										v.docked
+											? "bottom-0 bg-[radial-gradient(circle_at_0_0,transparent_70%,var(--island)_71%)]"
+											: "top-0 bg-[radial-gradient(circle_at_0_100%,transparent_70%,var(--island)_71%)]",
+									)}
 									initial={false}
 									animate={{ width: g.ear, height: g.ear }}
 									transition={v.shellSpring}
@@ -164,7 +167,12 @@ export function Island() {
 								</motion.span>
 								<motion.span
 									data-glass="earRight"
-									className="pointer-events-none absolute top-0 left-full bg-[radial-gradient(circle_at_100%_100%,transparent_70%,var(--island)_71%)]"
+									className={cn(
+										"pointer-events-none absolute left-full",
+										v.docked
+											? "bottom-0 bg-[radial-gradient(circle_at_100%_0,transparent_70%,var(--island)_71%)]"
+											: "top-0 bg-[radial-gradient(circle_at_100%_100%,transparent_70%,var(--island)_71%)]",
+									)}
 									initial={false}
 									animate={{ width: g.ear, height: g.ear }}
 									transition={v.shellSpring}
@@ -178,6 +186,7 @@ export function Island() {
 							g={g}
 							big={big}
 							flat={flat}
+							docked={v.docked}
 							alert={mode === "compact" && primary?.module.id === "eyecare"}
 							look={look}
 							transition={transition}

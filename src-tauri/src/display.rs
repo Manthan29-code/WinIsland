@@ -77,7 +77,7 @@ fn band_or_default(band: f64) -> f64 {
     if (24.0..=160.0).contains(&band) {
         band
     } else {
-        DEFAULT_TASKBAR
+        0.0
     }
 }
 
