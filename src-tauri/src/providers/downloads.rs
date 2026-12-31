@@ -1,4 +1,6 @@
 //! Browser downloads watcher (Chrome, Edge, Brave) with local history persistence
+// Short in-memory `items`/`browser_logos` locks on background downloads watcher thread.
+#![allow(clippy::disallowed_methods)]
 //! in `%APPDATA%/.../downloads/history.json`, auto-delete retention (1d / 2d / 4d / 30d),
 //! and reveal-in-Explorer support.
 
@@ -295,7 +297,7 @@ impl DownloadsProvider {
 
     fn publish(&self, hub: &Hub) {
         let items = self.items.lock().unwrap().clone();
-        hub.publish(ID, &serde_json::json!({ "items": items }));
+        hub.publish(ID, serde_json::json!({ "items": items }));
     }
 
     fn prune_expired(&self, hub: &Hub, now: u64) -> bool {

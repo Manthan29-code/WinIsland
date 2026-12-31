@@ -1,4 +1,6 @@
 //! Claude Code: live session status, token usage and plan limits.
+// Short in-memory `ctx`/`store` locks on background Claude polling/hook threads.
+#![allow(clippy::disallowed_methods)]
 //!
 //! Claude Code has no local API, so we combine what it does expose:
 //! - **hooks** (`hooks.rs`): Claude Code POSTs every lifecycle event to a tiny

@@ -1,4 +1,6 @@
 //! "Ask Claude" from the island: runs the Claude Code CLI headless
+// Short in-memory `state`/`session_id`/`child` locks on background Ask worker thread.
+#![allow(clippy::disallowed_methods)]
 //! (`claude -p`, stream-json in and out) with the user's own login, streams
 //! the answer in, and keeps one conversation going with `--resume`.
 //!

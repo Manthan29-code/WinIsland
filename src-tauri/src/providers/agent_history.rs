@@ -1,4 +1,6 @@
 //! Compact `%APPDATA%/.../agents/history.json` cache for AI agents.
+// Short file-sync `LOCK` used only on background agent polling threads.
+#![allow(clippy::disallowed_methods)]
 //! Stores daily activity counts (auto-pruned after 30 days) and last-seen
 //! quota snapshots so 7-day history survives IDE log rotation and startup is fast.
 

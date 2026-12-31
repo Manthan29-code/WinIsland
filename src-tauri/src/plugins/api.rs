@@ -1,4 +1,6 @@
 //! What a plugin may ask the app to do, checked against its grants.
+// Short `STORAGE` lock runs inside `blocking(...)` off the main UI thread.
+#![allow(clippy::disallowed_methods)]
 //!
 //! Plugins can't call these themselves (their iframes have no IPC): the
 //! island's host (`src/core/plugins/host.ts`) relays their requests, naming

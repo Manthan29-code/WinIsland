@@ -19,6 +19,7 @@ const CPU_SCALE_UP_CEILING: f64 = 70.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum JobKind {
+    #[allow(dead_code)]
     Cpu,
     Io,
 }

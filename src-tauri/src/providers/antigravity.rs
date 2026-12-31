@@ -1,4 +1,6 @@
 //! Read-only quota integration with the running Antigravity app's local language server.
+// Short in-memory `server`/`TRANSCRIPT_CACHE` locks on background polling thread.
+#![allow(clippy::disallowed_methods)]
 //! Its CSRF token stays in this process and is never published to the UI.
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -814,7 +816,7 @@ fn opened_antigravity_folders() -> Vec<(String, String)> {
             Some((mtime, path))
         })
         .collect();
-    storages.sort_by(|a, b| b.0.cmp(&a.0));
+    storages.sort_by_key(|a| std::cmp::Reverse(a.0));
     for (_, storage) in storages {
         let folders = folders_from_storage(&storage);
         if !folders.is_empty() {
@@ -894,8 +896,9 @@ fn finished_reply_times(text: &str) -> Vec<u64> {
     out
 }
 
-static TRANSCRIPT_CACHE: LazyLock<Mutex<HashMap<PathBuf, (u64, u64, Vec<u64>)>>> =
-    LazyLock::new(Mutex::default);
+type TranscriptCache = HashMap<PathBuf, (u64, u64, Vec<u64>)>;
+
+static TRANSCRIPT_CACHE: LazyLock<Mutex<TranscriptCache>> = LazyLock::new(Mutex::default);
 
 fn cached_transcript_replies(path: &Path, mtime_ms: u64, len: u64) -> Vec<u64> {
     if let Some((m, l, times)) = TRANSCRIPT_CACHE.lock().unwrap().get(path)
@@ -1046,7 +1049,7 @@ fn collect_activity(app: &tauri::AppHandle, running: bool) -> (Vec<Value>, Value
         }
     }
 
-    brain_sessions.sort_by(|a, b| b.0.cmp(&a.0));
+    brain_sessions.sort_by_key(|a| std::cmp::Reverse(a.0));
     let latest_ts = brain_sessions.first().map(|(t, _, _)| *t).unwrap_or(now);
     let latest_task = brain_sessions.first().and_then(|(_, _, t)| t.clone());
 

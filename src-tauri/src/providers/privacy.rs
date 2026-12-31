@@ -245,10 +245,10 @@ mod live {
                             }
                         }
                         // Don't clear a camera's state from a report we could not read fully.
-                        if complete {
-                            if let Some(key) = sensor_key(&device, d) {
-                                updates.push((key, streaming));
-                            }
+                        if complete
+                            && let Some(key) = sensor_key(&device, d)
+                        {
+                            updates.push((key, streaming));
                         }
                     }
                     // An empty report (no cameras mentioned) changes nothing.

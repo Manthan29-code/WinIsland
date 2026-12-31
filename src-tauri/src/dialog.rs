@@ -7,6 +7,7 @@ pub fn pick_file(name: &str, spec: &str) -> Option<String> {
     {
         let (name, spec) = (name.to_owned(), spec.to_owned());
         // A thread of its own: the dialog needs a single-threaded apartment.
+        #[allow(clippy::disallowed_methods)]
         std::thread::spawn(move || unsafe { pick_on_this_thread(&name, &spec) })
             .join()
             .ok()

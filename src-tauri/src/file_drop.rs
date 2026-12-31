@@ -1,4 +1,6 @@
 //! Files dragged in from other apps (Explorer…) onto the island.
+// Short in-memory `HOOKED`/`hover` locks; OLE drag callbacks run on the UI thread.
+#![allow(clippy::disallowed_methods)]
 //!
 //! wry has a drop handler, but it only hooks the webview's child windows that
 //! exist when the webview is created. The island starts hidden and WebView2
@@ -201,7 +203,7 @@ mod imp {
                         .unwrap_or(1.0)
                 }
             };
-            if !(scale > 0.0) {
+            if scale <= 0.0 || scale.is_nan() {
                 return UNKNOWN_POINT;
             }
             point_to_css((pt.x, pt.y), (origin.x, origin.y), scale)

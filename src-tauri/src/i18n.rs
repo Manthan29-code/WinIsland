@@ -1,4 +1,6 @@
 //! The few strings the backend renders itself (tray menu, window titles).
+// Short in-memory `Locale` string lock.
+#![allow(clippy::disallowed_methods)]
 //!
 //! Translations live in `src/locales/*.json`, shared with the frontend and
 //! embedded at compile time (see `build.rs`). The frontend (`src/core/i18n.ts`)

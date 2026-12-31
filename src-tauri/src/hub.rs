@@ -1,4 +1,6 @@
 //! Central state store shared by every provider.
+// Short in-memory `Hub::state` snapshot lock (no I/O or blocking inside).
+#![allow(clippy::disallowed_methods)]
 //!
 //! Providers call [`Hub::publish`] with their latest state; the hub caches it
 //! (so the frontend can fetch a snapshot on load) and emits a single

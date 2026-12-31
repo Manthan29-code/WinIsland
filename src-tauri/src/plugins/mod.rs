@@ -1,4 +1,6 @@
 //! Plugins: extra modules, settings and shortcuts installed from sources the
+// Short `registry`/`busy` locks in async plugin management commands.
+#![allow(clippy::disallowed_methods)]
 //! user adds (GitHub repositories serving an `island-plugins.json` index).
 //!
 //! A plugin is web code (HTML/JS/CSS) that runs in sandboxed iframes in the

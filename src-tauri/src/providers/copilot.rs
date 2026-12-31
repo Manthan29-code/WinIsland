@@ -1,4 +1,6 @@
 //! Read-only VS Code (GitHub Copilot Chat) integration.
+// Short in-memory `cache`/`limits` locks on background Copilot polling thread.
+#![allow(clippy::disallowed_methods)]
 //! Reads local chat sessions from `%APPDATA%\Code\User\workspaceStorage\*\chatSessions\*.json`
 //! and optionally fetches Copilot plan quota from GitHub if signed in.
 
@@ -296,7 +298,8 @@ fn ensure_slot<'a>(root: &'a mut Value, path: &[Value]) -> Option<&'a mut Value>
                 arr.resize(idx + 1, Value::Null);
             }
             cur = &mut arr[idx];
-        } else if let Some(name) = key.as_str() {
+        } else {
+            let name = key.as_str()?;
             if !cur.is_object() {
                 *cur = Value::Object(serde_json::Map::new());
             }
@@ -304,8 +307,6 @@ fn ensure_slot<'a>(root: &'a mut Value, path: &[Value]) -> Option<&'a mut Value>
                 .as_object_mut()?
                 .entry(name.to_string())
                 .or_insert(Value::Null);
-        } else {
-            return None;
         }
     }
     Some(cur)
@@ -831,20 +832,19 @@ impl CopilotProvider {
                             || (vscode_running && now.saturating_sub(s.last_event_at) < WORKING_WINDOW_MS)
                     })
             });
-            if !hit {
-                if let Some((session, response_times)) =
+            if !hit
+                && let Some((session, response_times)) =
                     parse_session_file(&path, project, cwd, now, vscode_running)
-                {
-                    cache.insert(
-                        path.clone(),
-                        CachedFile {
-                            mtime_ms: mtime,
-                            len,
-                            session,
-                            response_times,
-                        },
-                    );
-                }
+            {
+                cache.insert(
+                    path.clone(),
+                    CachedFile {
+                        mtime_ms: mtime,
+                        len,
+                        session,
+                        response_times,
+                    },
+                );
             }
             if let Some(entry) = cache.get(&path) {
                 if let Some(ref s) = entry.session {
@@ -871,20 +871,19 @@ impl CopilotProvider {
                             || (vscode_running && now.saturating_sub(s.last_event_at) < WORKING_WINDOW_MS)
                     })
             });
-            if !hit {
-                if let Some((session, response_times)) =
+            if !hit
+                && let Some((session, response_times)) =
                     parse_agent_events(&path, mtime, now, vscode_running)
-                {
-                    cache.insert(
-                        path.clone(),
-                        CachedFile {
-                            mtime_ms: mtime,
-                            len,
-                            session,
-                            response_times,
-                        },
-                    );
-                }
+            {
+                cache.insert(
+                    path.clone(),
+                    CachedFile {
+                        mtime_ms: mtime,
+                        len,
+                        session,
+                        response_times,
+                    },
+                );
             }
             if let Some(entry) = cache.get(&path) {
                 if let Some(ref s) = entry.session {
@@ -895,7 +894,7 @@ impl CopilotProvider {
         }
         drop(cache);
 
-        sessions.sort_by(|a, b| b.last_event_at.cmp(&a.last_event_at));
+        sessions.sort_by_key(|a| std::cmp::Reverse(a.last_event_at));
         // Ensure every currently open VS Code window (e.g. `.claude`) appears in NOW and can be focused.
         #[cfg(windows)]
         for win in process::open_ide_windows("code") {

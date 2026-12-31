@@ -1,4 +1,6 @@
 //! Find on screen: what's typed in the island is looked for in everything on
+// Short in-memory `session` lock on background OCR/find worker thread.
+#![allow(clippy::disallowed_methods)]
 //! the screen, pictures included (Windows' OCR). Every match is highlighted
 //! like a browser's find in page, and Enter takes the mouse to the next one.
 //!

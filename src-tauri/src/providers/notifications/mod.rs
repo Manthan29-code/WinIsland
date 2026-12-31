@@ -591,21 +591,17 @@ fn find_sender_window(
             {
                 score += 30;
             }
-            if !q.app_low.is_empty()
+            if (!q.app_low.is_empty()
                 && (desc == q.app_low
                     || stem == q.app_low
                     || (!desc.is_empty() && desc.contains(&q.app_low))
                     || (stem.len() >= 4 && q.app_low.contains(&stem))
-                    || (q.app_low.len() >= 4 && win_title.ends_with(&q.app_low)))
-            {
-                score += 15;
-            } else if !q.aumid_hint.is_empty()
-                && (stem == q.aumid_hint
-                    || (q.aumid_hint.len() >= 4 && stem.contains(&q.aumid_hint)))
-            {
-                score += 15;
-            } else if q.via_phone_link
-                && matches!(stem.as_str(), "phoneexperiencehost" | "yourphone")
+                    || (q.app_low.len() >= 4 && win_title.ends_with(&q.app_low))))
+                || (!q.aumid_hint.is_empty()
+                    && (stem == q.aumid_hint
+                        || (q.aumid_hint.len() >= 4 && stem.contains(&q.aumid_hint))))
+                || (q.via_phone_link
+                    && matches!(stem.as_str(), "phoneexperiencehost" | "yourphone"))
             {
                 score += 15;
             }

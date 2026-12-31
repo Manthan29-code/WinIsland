@@ -1,4 +1,6 @@
 //! Calendar: events from a Google account (`google.rs`) and from iCalendar
+// Short in-memory `tx` channel sender lock on background calendar polling thread.
+#![allow(clippy::disallowed_methods)]
 //! links (`ics.rs`), for the clock module's month view and its reminders.
 //!
 //! Secrets stay in the Windows Credential Manager (see `providers/credentials.rs`):

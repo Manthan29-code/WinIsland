@@ -1,4 +1,6 @@
 //! Clipboard history: whatever you copy (text, pictures, files) shows up in
+// Short in-memory `entries`/`ctx` locks on background clipboard polling thread.
+#![allow(clippy::disallowed_methods)]
 //! the island for a moment, and the latest ones stay in a list to copy again,
 //! drag into another app, keep on the shelf or ask Claude about. Screenshots
 //! (Win+Shift+S, Print Screen, ShareX…) open the island with the picture.

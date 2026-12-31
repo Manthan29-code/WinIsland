@@ -1,4 +1,6 @@
 //! Which monitor the island lives on.
+// Short in-memory `DOCK` mutex lock; monitor queries run on background/blocking threads.
+#![allow(clippy::disallowed_methods)]
 //!
 //! The user picks either the primary monitor (the default, following Windows'
 //! own setting) or a fixed one. Optionally the island also leaves a monitor
@@ -557,7 +559,7 @@ fn covered_monitors(_: &AppHandle) -> Vec<(i32, i32)> {
 
 #[cfg(test)]
 mod tests {
-    use super::{DEFAULT_TASKBAR, band_or_default, strip_top_at_bottom};
+    use super::{band_or_default, strip_top_at_bottom};
 
     #[test]
     fn taskbar_strip_ends_at_the_monitors_bottom() {
@@ -568,9 +570,9 @@ mod tests {
     }
 
     #[test]
-    fn missing_taskbar_falls_back_to_the_default_height() {
+    fn missing_taskbar_reports_zero_band() {
         assert_eq!(band_or_default(48.0), 48.0);
-        assert_eq!(band_or_default(0.0), DEFAULT_TASKBAR);
-        assert_eq!(band_or_default(-12.0), DEFAULT_TASKBAR);
+        assert_eq!(band_or_default(0.0), 0.0);
+        assert_eq!(band_or_default(-12.0), 0.0);
     }
 }

@@ -1,4 +1,6 @@
 //! Live activities: short-lived alerts and ongoing activities, pushed by any
+// Short in-memory `items`/`api_port` locks on background/HTTP threads.
+#![allow(clippy::disallowed_methods)]
 //! local app through the HTTP API (`api.rs`) or by the system watchers
 //! (volume, battery, Bluetooth headphones) and other providers (Windows
 //! notifications, Ask Claude).

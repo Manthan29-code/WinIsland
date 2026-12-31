@@ -1,4 +1,6 @@
 //! The highlights: one layered, click-through window per monitor with
+// Dedicated overlay thread uses `rx.recv()` once at startup and short `pending` lock.
+#![allow(clippy::disallowed_methods)]
 //! matches, painted with a translucent box per match (the current one in a
 //! stronger color), like a browser's find in page. The windows live on a
 //! thread of their own, with its message loop.

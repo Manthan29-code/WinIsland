@@ -1,4 +1,6 @@
 //! Frosted glass behind the island.
+// Short in-memory `LAST`/`PENDING` locks for coalesced glass frames.
+#![allow(clippy::disallowed_methods)]
 //!
 //! CSS `backdrop-filter` only sees what the webview draws, never the desktop
 //! behind the transparent island window. The DWM's own blur (the accent
