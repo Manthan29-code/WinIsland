@@ -45,8 +45,8 @@ pub async fn plugin_fetch(
 
 /// `island.storage`: a small key/value store of the plugin's own.
 #[tauri::command]
-pub fn plugin_storage(
-    plugins: State<Plugins>,
+pub async fn plugin_storage(
+    plugins: State<'_, Plugins>,
     plugin: String,
     op: String,
     key: Option<String>,
@@ -56,33 +56,36 @@ pub fn plugin_storage(
         return Err("unknown plugin".into());
     }
     let path = plugins.data_path(&plugin);
-    let _lock = STORAGE.lock().unwrap();
-    let mut data: Map<String, Value> = std::fs::read_to_string(&path)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_default();
-    let key = || key.clone().ok_or("missing key");
-    match op.as_str() {
-        "get" => return Ok(data.get(&key()?).cloned().unwrap_or(Value::Null)),
-        "keys" => return Ok(data.keys().cloned().collect()),
-        "set" => {
-            data.insert(key()?, value.unwrap_or(Value::Null));
+    blocking(move || {
+        let _lock = STORAGE.lock().unwrap();
+        let mut data: Map<String, Value> = std::fs::read_to_string(&path)
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or_default();
+        let key = || key.clone().ok_or("missing key");
+        match op.as_str() {
+            "get" => return Ok(data.get(&key()?).cloned().unwrap_or(Value::Null)),
+            "keys" => return Ok(data.keys().cloned().collect()),
+            "set" => {
+                data.insert(key()?, value.unwrap_or(Value::Null));
+            }
+            "remove" => {
+                data.remove(&key()?);
+            }
+            "clear" => data.clear(),
+            _ => return Err(format!("unknown storage op '{op}'")),
         }
-        "remove" => {
-            data.remove(&key()?);
+        let text = serde_json::to_string(&data).map_err(|e| e.to_string())?;
+        if text.len() > MAX_STORAGE_BYTES {
+            return Err("storage is full (1 MB)".into());
         }
-        "clear" => data.clear(),
-        _ => return Err(format!("unknown storage op '{op}'")),
-    }
-    let text = serde_json::to_string(&data).map_err(|e| e.to_string())?;
-    if text.len() > MAX_STORAGE_BYTES {
-        return Err("storage is full (1 MB)".into());
-    }
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    }
-    std::fs::write(&path, text).map_err(|e| e.to_string())?;
-    Ok(Value::Null)
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        }
+        std::fs::write(&path, text).map_err(|e| e.to_string())?;
+        Ok(Value::Null)
+    })
+    .await
 }
 
 /// Folders a `fs:read:` pattern or a `launch:` exe may start from.

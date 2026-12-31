@@ -1,7 +1,8 @@
+import { convertFileSrc } from "@tauri-apps/api/core";
 import { DownloadIcon, FolderIcon, MessageCircleIcon } from "lucide-react";
 import { type PointerEvent, useRef } from "react";
 import { TextButton } from "../../../components/ui/button";
-import { providerAction } from "../../../core/bridge";
+import { isTauri, providerAction } from "../../../core/bridge";
 import { cn } from "../../../core/cn";
 import { useT } from "../../../core/i18n";
 import { draggingFiles, useIsland } from "../../../core/island";
@@ -80,7 +81,12 @@ function Tile({ item }: { item: ShelfItem }) {
 		>
 			<div className={cn("grid size-11 place-items-center", item.thumb && "w-15")}>
 				{item.thumb ? (
-					<img src={item.thumb} alt="" className="h-11 w-15 rounded-md object-cover" draggable={false} />
+					<img
+						src={isTauri && !item.thumb.startsWith("data:") ? convertFileSrc(item.thumb) : item.thumb}
+						alt=""
+						className="h-11 w-15 rounded-md object-cover"
+						draggable={false}
+					/>
 				) : (
 					<FileIcon item={item} />
 				)}

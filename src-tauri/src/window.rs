@@ -138,10 +138,6 @@ fn set_file_drag(win: &WebviewWindow, on: bool) {
     let w = win.clone();
     let _ = win.run_on_main_thread(move || {
         MAIN_PHASE.store(2, Ordering::Relaxed);
-        if on {
-            // WebView2 may have made new windows since the last drag: hook them too.
-            crate::file_drop::hook(w.app_handle(), &w);
-        }
         let Ok(hwnd) = w.hwnd() else {
             MAIN_PHASE.store(0, Ordering::Relaxed);
             return;
@@ -184,8 +180,10 @@ pub fn restore_focus() {
     }
 }
 
-/// Last answer of [`foreground_under_island`], for a frontend that just loaded.
+/// Last answers published by the dedicated window-detection thread.
 static COVERED: AtomicBool = AtomicBool::new(false);
+static FULLSCREEN_ACTIVE: AtomicBool = AtomicBool::new(false);
+static UNDER_TASKBAR: AtomicBool = AtomicBool::new(false);
 
 #[tauri::command]
 pub fn is_island_covered() -> bool {
@@ -193,10 +191,8 @@ pub fn is_island_covered() -> bool {
 }
 
 #[tauri::command]
-pub fn is_fullscreen_active(app: AppHandle) -> bool {
-    app.get_webview_window(ISLAND_LABEL)
-        .map(|w| fullscreen_app_active(&w))
-        .unwrap_or(false)
+pub fn is_fullscreen_active() -> bool {
+    FULLSCREEN_ACTIVE.load(Ordering::Relaxed)
 }
 
 /// Rect in CSS pixels relative to the window's top-left corner.
@@ -280,7 +276,57 @@ pub fn is_interacting(app: &AppHandle) -> bool {
     HOVERING.load(Ordering::Relaxed) || app.state::<DragState>().0.load(Ordering::Relaxed)
 }
 
+/// Dedicated 1-thread window/fullscreen detector: publishes to atomics with
+/// no locks held during Windows calls and no synchronous calls to the main thread.
+fn spawn_window_detector(app: AppHandle) {
+    std::thread::spawn(move || {
+        let mut prev_fs = false;
+        let mut prev_covered = false;
+        loop {
+            std::thread::sleep(Duration::from_millis(300));
+            if is_paused(&app) {
+                continue;
+            }
+            let Some(win) = app.get_webview_window(ISLAND_LABEL) else {
+                continue;
+            };
+            track_foreground(&app);
+
+            let fs = fullscreen_app_active(&win);
+            if fs != prev_fs {
+                prev_fs = fs;
+                FULLSCREEN_ACTIVE.store(fs, Ordering::Relaxed);
+                let _ = app.emit(FULLSCREEN_EVENT, fs);
+            }
+
+            let docked = crate::display::docked_to_taskbar();
+            if docked && taskbar_above(&win) {
+                UNDER_TASKBAR.store(true, Ordering::Relaxed);
+            }
+
+            let tuck_enabled = app
+                .state::<crate::settings::Settings>()
+                .get("island.tuckWhenCovered")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            let covered = if docked || !tuck_enabled {
+                Some(false)
+            } else {
+                foreground_under_island(&app, &win)
+            };
+            if let Some(c) = covered
+                && c != prev_covered
+            {
+                prev_covered = c;
+                COVERED.store(c, Ordering::Relaxed);
+                let _ = app.emit(COVERED_EVENT, c);
+            }
+        }
+    });
+}
+
 pub fn spawn_hit_test(app: AppHandle) {
+    spawn_window_detector(app.clone());
     let wd_app = app.clone();
     std::thread::spawn(move || {
         let ack = std::sync::Arc::new(AtomicU64::new(0));
@@ -336,43 +382,22 @@ pub fn spawn_hit_test(app: AppHandle) {
                 continue;
             }
 
-            let docked = crate::display::docked_to_taskbar();
-            if docked {
-                under_taskbar = taskbar_above(&win);
-            }
-            // Fullscreen check is cheaper to run a few times per second.
             let mut fullscreen_left = false;
             if tick.is_multiple_of(12) {
-                HT_STEP.store(3, Ordering::Relaxed);
+                HT_STEP.store(31, Ordering::Relaxed);
                 hide_in_fullscreen = app
                     .state::<crate::settings::Settings>()
                     .get("island.hideInFullscreen")
                     .and_then(|value| value.as_bool())
                     .unwrap_or(true);
-                let fs = fullscreen_app_active(&win);
-                if fs != fullscreen {
-                    fullscreen = fs;
-                    fullscreen_left = !fs;
-                    let _ = app.emit(FULLSCREEN_EVENT, fs);
-                }
-                // In the taskbar there's nothing to get out of the way of.
-                let covered = if docked {
-                    Some(false)
-                } else {
-                    foreground_under_island(&app, &win)
-                };
-                if let Some(covered) = covered
-                    && covered != COVERED.load(Ordering::Relaxed)
-                {
-                    COVERED.store(covered, Ordering::Relaxed);
-                    let _ = app.emit(COVERED_EVENT, covered);
-                }
             }
+            let fs = FULLSCREEN_ACTIVE.load(Ordering::Relaxed);
+            if fs != fullscreen {
+                fullscreen = fs;
+                fullscreen_left = !fs;
+            }
+            under_taskbar = UNDER_TASKBAR.swap(false, Ordering::Relaxed);
             tick = tick.wrapping_add(1);
-            if tick.is_multiple_of(4) {
-                HT_STEP.store(4, Ordering::Relaxed);
-                track_foreground(&app);
-            }
 
             HT_STEP.store(5, Ordering::Relaxed);
             let fg = foreground_window();
@@ -494,9 +519,8 @@ fn overlaps(a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)) -> bool {
 #[cfg(windows)]
 fn foreground_under_island(app: &AppHandle, win: &WebviewWindow) -> Option<bool> {
     use windows::Win32::Foundation::RECT;
-    use windows::Win32::Graphics::Dwm::{DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
     use windows::Win32::UI::WindowsAndMessaging::{
-        GetClassNameW, GetForegroundWindow, GetWindowRect, IsIconic,
+        GetClassNameW, GetForegroundWindow, GetWindowRect, IsIconic, IsZoomed,
     };
 
     let fg = unsafe { GetForegroundWindow() };
@@ -529,25 +553,17 @@ fn foreground_under_island(app: &AppHandle, win: &WebviewWindow) -> Option<bool>
         cover_zone(&hit.rects, (origin.x as f64, origin.y as f64), scale)?
     };
 
-    // The visible frame: maximized windows overhang the screen by their
-    // invisible resize borders, which would reach under the island anyway.
     let mut rect = RECT::default();
-    let visible = unsafe {
-        DwmGetWindowAttribute(
-            fg,
-            DWMWA_EXTENDED_FRAME_BOUNDS,
-            (&raw mut rect).cast(),
-            size_of::<RECT>() as u32,
-        )
-    };
-    if visible.is_err() && unsafe { GetWindowRect(fg, &mut rect) }.is_err() {
+    if unsafe { GetWindowRect(fg, &mut rect) }.is_err() {
         return Some(false);
     }
+    // Maximized windows overhang the screen by their ~8px invisible resize borders.
+    let inset = if unsafe { IsZoomed(fg) }.as_bool() { 8 } else { 0 };
     let rect = (
-        rect.left as f64,
-        rect.top as f64,
-        rect.right as f64,
-        rect.bottom as f64,
+        (rect.left + inset) as f64,
+        (rect.top + inset) as f64,
+        (rect.right - inset) as f64,
+        (rect.bottom - inset) as f64,
     );
     Some(overlaps(rect, zone))
 }

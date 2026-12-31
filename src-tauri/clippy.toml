@@ -1,0 +1,6 @@
+disallowed-methods = [
+    { path = "std::thread::JoinHandle::join", reason = "Use async tasks or channels instead of blocking the calling thread" },
+    { path = "std::sync::mpsc::Receiver::recv", reason = "Use async channels or try_recv instead of blocking" },
+    { path = "std::sync::Mutex::lock", reason = "Prefer atomics/channels; justify any short non-blocking lock with #[allow(clippy::disallowed_methods)]" },
+    { path = "tauri::async_runtime::block_on", reason = "Never block the main or worker threads; await or spawn instead" },
+]

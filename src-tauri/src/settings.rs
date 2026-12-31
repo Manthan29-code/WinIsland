@@ -60,8 +60,10 @@ pub fn get_settings(settings: State<Settings>) -> Map<String, Value> {
 }
 
 #[tauri::command]
-pub fn set_setting(app: AppHandle, key: String, value: Value) {
-    set(&app, &key, value);
+pub async fn set_setting(app: AppHandle, key: String, value: Value) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || set(&app, &key, value))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// Store and broadcast a setting (backend side of `setSetting`).
@@ -187,18 +189,21 @@ const REPO_URL: &str = "https://github.com/HeyyCzer/windows-island";
 
 /// Open the GitHub repo in the default browser (About page).
 #[tauri::command]
-pub fn open_repo() {
-    open_url(REPO_URL);
+pub async fn open_repo() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(|| open_url(REPO_URL))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// Open a web page in the default browser (island links, e.g. usage pages).
 #[tauri::command]
-pub fn open_external(url: String) -> Result<(), String> {
+pub async fn open_external(url: String) -> Result<(), String> {
     if !url.starts_with("https://") {
         return Err("only https links".into());
     }
-    open_url(&url);
-    Ok(())
+    tauri::async_runtime::spawn_blocking(move || open_url(&url))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// Open a URL in the default browser.
@@ -220,11 +225,15 @@ pub fn open_url(url: &str) {
 }
 
 #[tauri::command]
-pub fn get_autostart(app: AppHandle) -> bool {
-    crate::autostart::is_enabled(&app)
+pub async fn get_autostart(app: AppHandle) -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(move || crate::autostart::is_enabled(&app))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-pub fn set_autostart(app: AppHandle, enabled: bool) -> Result<bool, String> {
-    crate::autostart::set(&app, enabled)
+pub async fn set_autostart(app: AppHandle, enabled: bool) -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(move || crate::autostart::set(&app, enabled))
+        .await
+        .map_err(|e| e.to_string())?
 }

@@ -10,17 +10,18 @@ use std::time::Duration;
 
 use serde::Serialize;
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use tauri::Manager;
 
 use super::Provider;
-use super::ask::{data_url, image_media_type};
+use super::ask::image_media_type;
 use crate::hub::Hub;
 
 pub const ID: &str = "shelf";
 /// Take an item off the shelf once it's dropped somewhere (`settings.ts`).
 const REMOVE_ON_DRAG_KEY: &str = "shelf.removeOnDrag.label";
-pub const MAX_ITEMS: usize = 12;
-const MAX_THUMB_BYTES: u64 = 256_000;
+pub const MAX_ITEMS: usize = 50;
+const MAX_THUMB_BYTES: u64 = 4_000_000;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -42,12 +43,37 @@ struct State {
 struct Ctx {
     hub: Arc<Hub>,
     file: PathBuf,
+    thumb_dir: PathBuf,
     paths: Mutex<Vec<String>>,
     thumbs: Mutex<HashMap<String, Option<String>>>,
 }
 
+fn cache_thumbnail(path: &Path, thumb_dir: &Path) -> Option<String> {
+    let meta = std::fs::metadata(path).ok()?;
+    if meta.len() > MAX_THUMB_BYTES {
+        return None;
+    }
+    image_media_type(path)?;
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_lowercase)
+        .filter(|e| !e.is_empty())
+        .unwrap_or_else(|| "png".to_string());
+    let mut hasher = Sha256::new();
+    hasher.update(path.to_string_lossy().as_bytes());
+    let hash = format!("{:x}", hasher.finalize());
+    let dst = thumb_dir.join(format!("{}.{ext}", &hash[..16]));
+    if !dst.is_file() {
+        let _ = std::fs::create_dir_all(thumb_dir);
+        std::fs::copy(path, &dst).ok()?;
+    }
+    Some(dst.to_string_lossy().to_string())
+}
+
 impl Ctx {
     /// Drops entries whose file was deleted or moved, saves and publishes.
+    /// Sends cached disk paths instead of base64 over IPC.
     fn commit(&self) {
         let paths: Vec<String> = {
             let mut paths = self.paths.lock().unwrap();
@@ -68,13 +94,7 @@ impl Ctx {
                 let path = Path::new(p);
                 let thumb = thumbs
                     .entry(p.clone())
-                    .or_insert_with(|| {
-                        let small =
-                            std::fs::metadata(path).is_ok_and(|m| m.len() <= MAX_THUMB_BYTES);
-                        image_media_type(path)
-                            .filter(|_| small)
-                            .and_then(|m| data_url(path, m))
-                    })
+                    .or_insert_with(|| cache_thumbnail(path, &self.thumb_dir))
                     .clone();
                 Item {
                     path: p.clone(),
@@ -108,12 +128,13 @@ impl Provider for ShelfProvider {
     }
 
     fn start(self: Arc<Self>, hub: Arc<Hub>) {
-        let file = hub
+        let data_dir = hub
             .app()
             .path()
             .app_data_dir()
-            .unwrap_or_else(|_| std::env::temp_dir())
-            .join("shelf.json");
+            .unwrap_or_else(|_| std::env::temp_dir());
+        let file = data_dir.join("shelf.json");
+        let thumb_dir = data_dir.join("shelf-thumbs");
         let paths = std::fs::read_to_string(&file)
             .ok()
             .and_then(|t| serde_json::from_str::<Vec<String>>(&t).ok())
@@ -121,6 +142,7 @@ impl Provider for ShelfProvider {
         let ctx = Arc::new(Ctx {
             hub,
             file,
+            thumb_dir,
             paths: Mutex::new(paths),
             thumbs: Mutex::default(),
         });

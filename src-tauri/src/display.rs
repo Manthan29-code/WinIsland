@@ -189,20 +189,24 @@ fn screens(win: &WebviewWindow) -> Vec<Screen> {
 }
 
 #[tauri::command]
-pub fn list_monitors(app: AppHandle) -> Vec<MonitorInfo> {
-    let Some(win) = app.get_webview_window(ISLAND_LABEL) else {
-        return Vec::new();
-    };
-    screens(&win)
-        .into_iter()
-        .map(|s| MonitorInfo {
-            width: s.monitor.size().width,
-            height: s.monitor.size().height,
-            id: s.id,
-            name: s.name,
-            primary: s.primary,
-        })
-        .collect()
+pub async fn list_monitors(app: AppHandle) -> Vec<MonitorInfo> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let Some(win) = app.get_webview_window(ISLAND_LABEL) else {
+            return Vec::new();
+        };
+        screens(&win)
+            .into_iter()
+            .map(|s| MonitorInfo {
+                width: s.monitor.size().width,
+                height: s.monitor.size().height,
+                id: s.id,
+                name: s.name,
+                primary: s.primary,
+            })
+            .collect()
+    })
+    .await
+    .unwrap_or_default()
 }
 
 /// The monitor the island should be on right now.

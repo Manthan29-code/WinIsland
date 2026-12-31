@@ -33,6 +33,8 @@ pub fn spawn(app: AppHandle) {
     app.manage(Pending::default());
     std::thread::spawn(move || {
         std::thread::sleep(FIRST_CHECK);
+        // Runs on a dedicated background updater thread, never on the main UI thread.
+        #[allow(clippy::disallowed_methods)]
         match tauri::async_runtime::block_on(check(&app)) {
             Ok(Some(_)) => install(&app),
             Ok(None) => {}
@@ -40,6 +42,8 @@ pub fn spawn(app: AppHandle) {
         }
         loop {
             std::thread::sleep(INTERVAL);
+            // Runs on a dedicated background updater thread, never on the main UI thread.
+            #[allow(clippy::disallowed_methods)]
             if let Err(e) = tauri::async_runtime::block_on(check(&app)) {
                 log::warn!("update check failed: {e}");
             }
@@ -86,8 +90,10 @@ pub async fn check_update(app: AppHandle) -> Result<Option<String>, String> {
 
 /// Install the pending update from the About page.
 #[tauri::command]
-pub fn install_update(app: AppHandle) {
-    install(&app);
+pub async fn install_update(app: AppHandle) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || install(&app))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// Return the pending update version if one has been downloaded and is ready to install.
