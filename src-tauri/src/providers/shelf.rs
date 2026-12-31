@@ -22,7 +22,7 @@ use crate::hub::Hub;
 pub const ID: &str = "shelf";
 /// Take an item off the shelf once it's dropped somewhere (`settings.ts`).
 const REMOVE_ON_DRAG_KEY: &str = "shelf.removeOnDrag.label";
-pub const MAX_ITEMS: usize = 50;
+pub const MAX_ITEMS: usize = 100;
 const MAX_THUMB_BYTES: u64 = 4_000_000;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

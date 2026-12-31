@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
-const MAX_QUEUE: usize = 32;
+const MAX_QUEUE: usize = 128;
 const SCALE_CHECK_INTERVAL: Duration = Duration::from_secs(2);
 const SCALE_UP_STREAK: u32 = 3;
 const SCALE_DOWN_STREAK: u32 = 15; // 15 * 2s = 30s
@@ -246,4 +246,67 @@ pub fn start_controller() {
             step_group(&p.io, &mut io_st, None);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scale_up_and_bounds_work_under_sustained_load() {
+        let g = Arc::new(Group::new("io", 2, 4, 16));
+        let mut st = ScaleState {
+            wait_streak: 0,
+            idle_streak: 0,
+        };
+
+        // Saturate all 4 starting permits and mark a job waiting.
+        let mut held: Vec<OwnedSemaphorePermit> = (0..4)
+            .map(|_| g.sem.clone().try_acquire_owned().unwrap())
+            .collect();
+        g.waiting.store(1, Ordering::Relaxed);
+
+        // 2 checks are not enough to scale up.
+        step_group(&g, &mut st, None);
+        step_group(&g, &mut st, None);
+        assert_eq!(g.limit.load(Ordering::Relaxed), 4);
+
+        // 3rd consecutive waiting check scales up 4 -> 5 and adds 1 permit.
+        step_group(&g, &mut st, None);
+        assert_eq!(g.limit.load(Ordering::Relaxed), 5);
+        held.push(g.sem.clone().try_acquire_owned().unwrap());
+
+        // Sustained load scales up to max (16) and never exceeds it.
+        for _ in 0..(12 * SCALE_UP_STREAK) {
+            step_group(&g, &mut st, None);
+            if let Ok(p) = g.sem.clone().try_acquire_owned() {
+                held.push(p);
+            }
+        }
+        assert_eq!(g.limit.load(Ordering::Relaxed), 16);
+
+        // CPU pool refuses to scale up when system CPU >= 70%.
+        let cpu = Arc::new(Group::new("cpu", 1, 2, 4));
+        let mut cpu_st = ScaleState {
+            wait_streak: 0,
+            idle_streak: 0,
+        };
+        cpu.waiting.store(1, Ordering::Relaxed);
+        for _ in 0..SCALE_UP_STREAK {
+            step_group(&cpu, &mut cpu_st, Some(85.0));
+        }
+        assert_eq!(cpu.limit.load(Ordering::Relaxed), 2);
+        for _ in 0..SCALE_UP_STREAK {
+            step_group(&cpu, &mut cpu_st, Some(40.0));
+        }
+        assert_eq!(cpu.limit.load(Ordering::Relaxed), 3);
+
+        // When idle, permits are reclaimed back down to min (2) and never below.
+        drop(held);
+        g.waiting.store(0, Ordering::Relaxed);
+        for _ in 0..(15 * SCALE_DOWN_STREAK) {
+            step_group(&g, &mut st, None);
+        }
+        assert_eq!(g.limit.load(Ordering::Relaxed), 2);
+    }
 }
