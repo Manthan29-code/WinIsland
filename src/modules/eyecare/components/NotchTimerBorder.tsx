@@ -6,10 +6,7 @@ import { BREAK_MS, WORK_MS } from "../types";
 
 /** Draws the 20-20-20 countdown as a shrinking border along the Notch outline. */
 export function NotchTimerBorder({ g }: { g: Geo }) {
-	const { phase, deadline, pausedRemaining } = useSyncExternalStore(
-		subscribeEyeCareBorder,
-		getEyeCareBorder,
-	);
+	const { phase, deadline, pausedRemaining } = useSyncExternalStore(subscribeEyeCareBorder, getEyeCareBorder);
 	const running = (phase === "work" || phase === "break") && deadline != null;
 	const now = useNow(phase === "break" ? 250 : 5000, running);
 
@@ -17,11 +14,7 @@ export function NotchTimerBorder({ g }: { g: Geo }) {
 
 	const totalMs = phase === "break" ? BREAK_MS : WORK_MS;
 	const remainingMs =
-		running && deadline != null
-			? Math.max(0, deadline - now)
-			: pausedRemaining != null
-				? pausedRemaining
-				: totalMs;
+		running && deadline != null ? Math.max(0, deadline - now) : pausedRemaining != null ? pausedRemaining : totalMs;
 	const progress = Math.min(1, Math.max(0, remainingMs / totalMs));
 
 	const isBreak = phase === "break";
@@ -45,15 +38,8 @@ export function NotchTimerBorder({ g }: { g: Geo }) {
 			className="pointer-events-none absolute inset-0"
 			style={{ overflow: "visible" }}
 		>
-			<line
-				x1={x1}
-				y1={y}
-				x2={x2}
-				y2={y}
-				stroke={trackColor}
-				strokeWidth={s}
-				strokeLinecap="round"
-			/>
+			<title>20-20-20 timer</title>
+			<line x1={x1} y1={y} x2={x2} y2={y} stroke={trackColor} strokeWidth={s} strokeLinecap="round" />
 			<line
 				x1={x1}
 				y1={y}

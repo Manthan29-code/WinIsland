@@ -61,7 +61,9 @@ export function Island() {
 		: ctl.launcher
 			? launcherSize(ctl.entries.length)
 			: focused?.view.expandedSize;
-	const leftAmbientCount = ctl.entries.filter((e) => e.view.ambient && (e.view.ambientSide ?? "left") === "left").length;
+	const leftAmbientCount = ctl.entries.filter(
+		(e) => e.view.ambient && (e.view.ambientSide ?? "left") === "left",
+	).length;
 	const rightAmbientCount = ctl.entries.filter((e) => e.view.ambient && e.view.ambientSide === "right").length;
 	// Keep the pill visible in taskbar/bottom mode (both fixed and collapsible taskbars).
 	const shape = geometry(v, look, mode, bigSize, primary);
@@ -108,10 +110,7 @@ export function Island() {
 			<PluginBackgrounds />
 			{/* At the top it hangs from the edge, centered; at the bottom it stands centered too. */}
 			<div
-				className={cn(
-					"pointer-events-none fixed inset-0 flex justify-center",
-					v.docked ? "items-end" : "items-start",
-				)}
+				className={cn("pointer-events-none fixed inset-0 flex justify-center", v.docked ? "items-end" : "items-start")}
 			>
 				{/* The tray's black hole: the island spins into its own center and comes back out. */}
 				<motion.div
@@ -197,8 +196,20 @@ export function Island() {
 							{content.node}
 						</Surface>
 
-						<AmbientBubbles entries={ctl.entries} side="left" visible={resting} shrunk={mode === "idle" && !windows} {...bubble} />
-						<AmbientBubbles entries={ctl.entries} side="right" visible={resting} shrunk={mode === "idle" && !windows} {...bubble} />
+						<AmbientBubbles
+							entries={ctl.entries}
+							side="left"
+							visible={resting}
+							shrunk={mode === "idle" && !windows}
+							{...bubble}
+						/>
+						<AmbientBubbles
+							entries={ctl.entries}
+							side="right"
+							visible={resting}
+							shrunk={mode === "idle" && !windows}
+							{...bubble}
+						/>
 						<SecondaryBubble entry={showSecondary ? secondary : undefined} {...bubble} />
 					</motion.div>
 				</motion.div>

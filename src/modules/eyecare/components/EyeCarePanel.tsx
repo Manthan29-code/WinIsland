@@ -39,11 +39,7 @@ export function EyeCarePanel({
 
 	const totalMs = phase === "break" ? BREAK_MS : WORK_MS;
 	const remainingMs =
-		running && deadline != null
-			? Math.max(0, deadline - now)
-			: pausedRemaining != null
-				? pausedRemaining
-				: totalMs;
+		running && deadline != null ? Math.max(0, deadline - now) : pausedRemaining != null ? pausedRemaining : totalMs;
 	const progress = Math.min(1, Math.max(0, remainingMs / totalMs));
 	const isBreak = phase === "break";
 
@@ -58,6 +54,7 @@ export function EyeCarePanel({
 			<div className="flex items-center gap-3.5">
 				<div className="relative grid size-[78px] shrink-0 place-items-center">
 					<svg width={ring} height={ring} className="-rotate-90">
+						<title>20-20-20 timer</title>
 						<circle
 							cx={ring / 2}
 							cy={ring / 2}

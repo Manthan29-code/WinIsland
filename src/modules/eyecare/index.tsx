@@ -21,7 +21,8 @@ import { BREAK_MS, type EyeCarePhase, WORK_MS } from "./types";
 
 function playChime(high: boolean) {
 	try {
-		const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+		const AudioCtx =
+			window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
 		const ctx = new AudioCtx();
 		const osc = ctx.createOscillator();
 		const gain = ctx.createGain();
@@ -135,10 +136,7 @@ export const eyecareModule: IslandModule = {
 			setEyeCareBorder({ phase, deadline, pausedRemaining });
 		}, [phase, deadline, pausedRemaining]);
 
-		useEffect(
-			() => () => setEyeCareBorder({ phase: "idle", deadline: null, pausedRemaining: null }),
-			[],
-		);
+		useEffect(() => () => setEyeCareBorder({ phase: "idle", deadline: null, pausedRemaining: null }), []);
 
 		return {
 			active: isBreak,

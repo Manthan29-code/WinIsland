@@ -44,11 +44,7 @@ export function EyeCareBubble({
 
 	const totalMs = phase === "break" ? BREAK_MS : WORK_MS;
 	const remainingMs =
-		running && deadline != null
-			? Math.max(0, deadline - now)
-			: pausedRemaining != null
-				? pausedRemaining
-				: totalMs;
+		running && deadline != null ? Math.max(0, deadline - now) : pausedRemaining != null ? pausedRemaining : totalMs;
 	const progress = Math.min(1, Math.max(0, remainingMs / totalMs));
 	const dashOffset = circumference * (1 - progress);
 
@@ -57,33 +53,19 @@ export function EyeCareBubble({
 
 	if (phase === "idle" || pausedRemaining != null) {
 		return (
-			<span
-				role="button"
-				tabIndex={0}
+			<button
+				type="button"
 				aria-label="Start 20-20-20 timer"
 				onClick={(e) => {
 					e.stopPropagation();
 					onStart();
 				}}
-				onKeyDown={(e) => {
-					if (e.key === "Enter" || e.key === " ") {
-						e.preventDefault();
-						e.stopPropagation();
-						onStart();
-					}
-				}}
 				className="relative grid place-items-center rounded-full text-sky-400 transition-transform hover:scale-105"
 				style={{ width: px, height: px }}
 			>
 				<svg width={px} height={px} className="-rotate-90">
-					<circle
-						cx={px / 2}
-						cy={px / 2}
-						r={r}
-						fill="none"
-						stroke="rgba(56, 189, 248, 0.25)"
-						strokeWidth={stroke}
-					/>
+					<title>20-20-20 timer</title>
+					<circle cx={px / 2} cy={px / 2} r={r} fill="none" stroke="rgba(56, 189, 248, 0.25)" strokeWidth={stroke} />
 					{pausedRemaining != null && (
 						<circle
 							cx={px / 2}
@@ -103,16 +85,14 @@ export function EyeCareBubble({
 					fill="currentColor"
 					className="absolute translate-x-[1px] text-sky-400"
 				/>
-			</span>
+			</button>
 		);
 	}
 
 	return (
-		<span
-			className="relative grid place-items-center rounded-full tabular-nums"
-			style={{ width: px, height: px }}
-		>
+		<span className="relative grid place-items-center rounded-full tabular-nums" style={{ width: px, height: px }}>
 			<svg width={px} height={px} className="-rotate-90">
+				<title>20-20-20 timer</title>
 				<circle
 					cx={px / 2}
 					cy={px / 2}

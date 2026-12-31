@@ -57,14 +57,6 @@ const WINDOWS: Variant = {
 /** Windows Island at rest without the clock: a small, empty pill. */
 const WINDOWS_BARE_IDLE: Geo = { width: 110, height: 30, radius: 15, ear: 0 };
 
-/**
- * In the taskbar the resting island is drawn like the taskbar's own buttons
- * (flat, small corners) and opens into a flyout with Windows 11's softer ones.
- */
-const DOCKED_IDLE: Geo = { width: 44, height: 38, radius: 6, ear: 0 };
-const DOCKED_RADIUS = 6;
-const DOCKED_FLYOUT_RADIUS = 12;
-
 /** Gap left above a tucked island (px). */
 const TUCKED_EDGE = 2;
 
