@@ -6,10 +6,13 @@ import { EyeIcon } from "lucide-react";
  * during the 20-second break.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAppearance } from "../../core/appearance";
 import { useT } from "../../core/i18n";
 import { useSetting } from "../../core/settings";
 import type { IslandModule, ModuleView } from "../../core/types";
+import { useDock } from "../../core/useDock";
 import { useNow } from "../ai-agents/common/format";
+import { setEyeCareBorder } from "./border";
 import { EyeCareBubble } from "./components/EyeCareBubble";
 import { EyeCarePanel } from "./components/EyeCarePanel";
 import { EyeCareSettings } from "./components/EyeCareSettings";
@@ -120,9 +123,22 @@ export const eyecareModule: IslandModule = {
 			else startBreak();
 		}, [phase, startBreak, startWork]);
 
+		const look = useAppearance();
+		const dock = useDock();
+		const isNotch = look.style !== "windows" && !dock?.taskbar;
+
 		const isBreak = phase === "break" && deadline != null;
 		const now = useNow(500, isBreak);
 		const breakSec = deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : 20;
+
+		useEffect(() => {
+			setEyeCareBorder({ phase, deadline, pausedRemaining });
+		}, [phase, deadline, pausedRemaining]);
+
+		useEffect(
+			() => () => setEyeCareBorder({ phase: "idle", deadline: null, pausedRemaining: null }),
+			[],
+		);
 
 		return {
 			active: isBreak,
@@ -131,7 +147,7 @@ export const eyecareModule: IslandModule = {
 			icon: <EyeIcon size={14} color={isBreak ? "#FF3B30" : "#38BDF8"} />,
 			activityKey: isBreak ? `eyecare-break-${breakKey}` : undefined,
 			ambientSide: side,
-			ambient: (
+			ambient: isNotch ? undefined : (
 				<EyeCareBubble
 					phase={phase}
 					deadline={deadline}

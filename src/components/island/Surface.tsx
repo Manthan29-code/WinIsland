@@ -2,6 +2,7 @@ import { AnimatePresence, type HTMLMotionProps, motion, type Transition } from "
 import type { ReactNode } from "react";
 import type { Appearance } from "../../core/appearance";
 import { cn } from "../../core/cn";
+import { NotchTimerBorder } from "../../modules/eyecare/components/NotchTimerBorder";
 import { GlassProbes } from "./GlassProbes";
 import { cornerRadius, type Geo } from "./geometry";
 import { glowStyle } from "./Rim";
@@ -84,6 +85,7 @@ export function Surface({
 				</motion.div>
 			</AnimatePresence>
 			{!flat && rim}
+			{!windows && !docked && <NotchTimerBorder g={g} />}
 			<GlassProbes />
 		</motion.div>
 	);
