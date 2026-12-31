@@ -366,7 +366,6 @@ pub fn spawn_hit_test(app: AppHandle) {
         let mut button_down = false;
         let mut pressed_inside = false;
         let mut file_drag = false;
-        let mut under_taskbar = false;
         let mut sleep_ms = 25u64;
         loop {
             HT_STEP.store(1, Ordering::Relaxed);
@@ -396,7 +395,7 @@ pub fn spawn_hit_test(app: AppHandle) {
                 fullscreen = fs;
                 fullscreen_left = !fs;
             }
-            under_taskbar = UNDER_TASKBAR.swap(false, Ordering::Relaxed);
+            let under_taskbar = UNDER_TASKBAR.swap(false, Ordering::Relaxed);
             tick = tick.wrapping_add(1);
 
             HT_STEP.store(5, Ordering::Relaxed);
@@ -412,7 +411,6 @@ pub fn spawn_hit_test(app: AppHandle) {
                     &win,
                     fg_changed || fullscreen_left || interaction_changed || under_taskbar,
                 );
-                under_taskbar = false;
             }
 
             HT_STEP.store(7, Ordering::Relaxed);

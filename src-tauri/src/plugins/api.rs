@@ -161,9 +161,13 @@ pub async fn plugin_clipboard(
 
 /// `island.openUrl`: https links in the default browser.
 #[tauri::command]
-pub fn plugin_open_url(plugins: State<Plugins>, plugin: String, url: String) -> Result<(), String> {
+pub async fn plugin_open_url(
+    plugins: State<'_, Plugins>,
+    plugin: String,
+    url: String,
+) -> Result<(), String> {
     require(&plugins, &plugin, &Permission::OpenUrl)?;
-    crate::settings::open_external(url)
+    crate::settings::open_external(url).await
 }
 
 fn launch_target(
