@@ -177,6 +177,8 @@ pub fn run() {
             plugins::api::plugin_app_running,
             plugins::api::plugin_media_control,
         ])
+        // `tauri::generate_context!()` expands to build-time asset/join code outside our control.
+        #[allow(clippy::disallowed_methods)]
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

@@ -212,13 +212,14 @@ fn step_group(g: &Arc<Group>, st: &mut ScaleState, sys_cpu: Option<f64>) {
         st.wait_streak = 0;
         st.idle_streak += 1;
         let cur = g.limit.load(Ordering::Relaxed);
-        if st.idle_streak >= SCALE_DOWN_STREAK && cur > g.min {
-            if let Ok(permit) = g.sem.clone().try_acquire_owned() {
-                permit.forget();
-                let next = g.limit.fetch_sub(1, Ordering::Relaxed) - 1;
-                st.idle_streak = 0;
-                eprintln!("[workers] scale down {}: {} -> {}", g.name, cur, next);
-            }
+        if st.idle_streak >= SCALE_DOWN_STREAK
+            && cur > g.min
+            && let Ok(permit) = g.sem.clone().try_acquire_owned()
+        {
+            permit.forget();
+            let next = g.limit.fetch_sub(1, Ordering::Relaxed) - 1;
+            st.idle_streak = 0;
+            eprintln!("[workers] scale down {}: {} -> {}", g.name, cur, next);
         }
     }
 }

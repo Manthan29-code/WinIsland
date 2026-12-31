@@ -212,26 +212,25 @@ fn read_workspaces_from_db(db_path: &Path) -> Vec<(String, u64)> {
         return Vec::new();
     };
     let mut out = Vec::new();
-    if let Ok(conn) = Connection::open_with_flags(&copy, OpenFlags::SQLITE_OPEN_READ_ONLY) {
-        if let Ok(mut stmt) = conn.prepare(
+    if let Ok(conn) = Connection::open_with_flags(&copy, OpenFlags::SQLITE_OPEN_READ_ONLY)
+        && let Ok(mut stmt) = conn.prepare(
             "SELECT paths, timestamp FROM workspaces WHERE paths IS NOT NULL AND paths != '' ORDER BY timestamp DESC LIMIT 40",
-        ) {
-            if let Ok(rows) = stmt.query_map([], |row| {
-                let paths: String = row.get(0)?;
-                let ts: String = row.get(1).unwrap_or_default();
-                Ok((paths, ts))
-            }) {
-                for row in rows.flatten() {
-                    let first_path = row.0.lines().next().unwrap_or("").trim().to_string();
-                    if first_path.is_empty() {
-                        continue;
-                    }
-                    let ts_ms = chrono::DateTime::parse_from_rfc3339(&row.1)
-                        .map(|dt| dt.timestamp_millis().max(0) as u64)
-                        .unwrap_or(0);
-                    out.push((first_path, ts_ms));
-                }
+        )
+        && let Ok(rows) = stmt.query_map([], |row| {
+            let paths: String = row.get(0)?;
+            let ts: String = row.get(1).unwrap_or_default();
+            Ok((paths, ts))
+        })
+    {
+        for row in rows.flatten() {
+            let first_path = row.0.lines().next().unwrap_or("").trim().to_string();
+            if first_path.is_empty() {
+                continue;
             }
+            let ts_ms = chrono::DateTime::parse_from_rfc3339(&row.1)
+                .map(|dt| dt.timestamp_millis().max(0) as u64)
+                .unwrap_or(0);
+            out.push((first_path, ts_ms));
         }
     }
     let _ = std::fs::remove_dir_all(&dir);
