@@ -240,7 +240,7 @@ function tabBar(entries: ModuleEntry[], settings: Settings, focusedId: string | 
 	return entries.filter(
 		(e) =>
 			pinnedAlways.includes(e.module.id) ||
-			(!e.view.hidden && (pinned.includes(e.module.id) || e.view.active)) ||
+			(!e.view.hidden && (pinned.includes(e.module.id) || e.view.active || e.module.id === "shelf")) ||
 			e.module.id === focusedId,
 	);
 }
