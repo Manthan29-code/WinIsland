@@ -13,13 +13,13 @@ An iPhone/macOS-style Dynamic Island for the top of your Windows 10/11 desktop. 
 ## Why use WinIsland?
 
 - **Zero window switching:** Check music controls, Windows notifications, clipboard items, browser downloads, and AI coding sessions without leaving your active app.
-- **Built for low CPU & laptop battery:** Uses click-through transparency (`WS_EX_TRANSPARENT`), pauses background polling when hidden or locked, and avoids heavy compositor blur lag.
-- **Stays out of your way:** Automatically tucks or hides during fullscreen games and videos, expands only when you hover or click, and lets you toggle off any module you don't need.
+- **Built for low CPU & laptop battery:** Uses click-through transparency (`WS_EX_TRANSPARENT`), bounded auto-scaling background workers, disk-cached thumbnails, and pauses polling when hidden or locked.
+- **Stays out of your way:** Automatically tucks or hides during fullscreen games and videos, supports both top-edge and bottom/taskbar placement (including auto-hide taskbars), lets you choose **open on hover vs. click**, and lets you toggle off any module you don't need.
 - **Privacy-first:** All local data (clipboard history, download history, screen OCR search, and agent summaries) stays on your PC in `%APPDATA%` with automatic retention cleanup (`1 day` to `1 month`). Password manager copies are never read.
 
 ## How it helps you
 
-- **Developers & AI-assisted coding:** Monitor **Claude Code**, **OpenAI Codex**, **Antigravity IDE**, and **VS Code (GitHub Copilot)** in one tab—see open project windows, jump straight back to any project on click, track 7-day activity, and approve Claude Code permissions right from the pill.
+- **Developers & AI-assisted coding:** Monitor **Claude Code**, **OpenAI Codex**, **Antigravity IDE**, **VS Code (GitHub Copilot)**, and **Zed** in one tab—see open project windows, jump straight back to any project on click, track 7-day activity, and approve Claude Code permissions right from the pill.
 - **Faster multitasking:** Drag files onto the **Shelf** while switching folders, re-copy or filter recent text/images/files from **Clipboard**, and open or locate recent **Chrome / Edge / Brave** downloads in File Explorer.
 - **Instant screen search:** Press **Ctrl+Alt+F** anywhere to OCR-search text across all monitors (even inside images and videos) and jump your cursor straight to each match.
 - **At-a-glance awareness:** See **Mic (yellow)** and **Camera (red)** privacy dots next to the resting clock, volume/battery/Bluetooth alerts, and CPU/GPU/RAM/Network stats.
@@ -31,7 +31,7 @@ An iPhone/macOS-style Dynamic Island for the top of your Windows 10/11 desktop. 
 Not into the colorful look? You don't have to use it. **Settings → Appearance** has two styles:
 
 - **Dynamic Island** (default): a black notch hanging from the top edge, with named tabs. No color unless you want it.
-- **Windows Island**: a floating pill that shows the time at rest and has icon tabs at the bottom. Its rim can be a subtle hairline, a single gray, a preset gradient (Apple Intelligence, Aurora, Sunset, Ocean, Claude, Neon, Mono) or two colors of your own. You can pick a thin, medium or thick rim, and turn the moving gradient and the glow on or off.
+- **Windows Island**: a floating pill that shows the time at rest and has icon tabs at the bottom (or top), and can also sit in the **Taskbar / bottom edge** with both fixed and auto-hide taskbars. Its rim can be a subtle hairline, a single gray, a preset gradient (Apple Intelligence, Aurora, Sunset, Ocean, Claude, Neon, Mono) or two colors of your own. You can pick a thin, medium or thick rim, and turn the moving gradient and the glow on or off.
 
 ## Features
 
@@ -41,7 +41,7 @@ Not into the colorful look? You don't have to use it. **Settings → Appearance*
 - Album art, title, artist and a live progress bar you can click to seek
 - Play/pause, previous and next controls with an audio visualizer
 
-**AI Agents**: live status for **Claude Code**, **OpenAI Codex**, **Antigravity IDE**, and **VS Code (GitHub Copilot)**, with individual enable/disable toggles in **Settings → Modules → AI Agents**.
+**AI Agents**: live status for **Claude Code**, **OpenAI Codex**, **Antigravity IDE**, **VS Code (GitHub Copilot)**, and **Zed**, with individual enable/disable toggles in **Settings → Modules → AI Agents**.
 
 - Shows currently open **Antigravity** and **VS Code** project folders in `NOW`—click any row to focus that window, or click its info icon to inspect live status and task titles
 - Plan usage limits (5-hour session and weekly) with reset countdowns where supported
@@ -70,13 +70,15 @@ Not into the colorful look? You don't have to use it. **Settings → Appearance*
 
 **Mic & Camera dots**: polls Windows privacy capability status and displays a glowing **yellow dot** on the left of the resting clock when the microphone is active and a **red dot** on the right when the camera is active.
 
-**Shelf**: drag files or folders onto the island and it keeps them (by reference) until you drag them out to another app.
+**Shelf**: drag up to 100 files or folders onto the island and it keeps them (by reference, with disk-cached image thumbnails) until you drag them out to another app.
 
 **Notifications**: mirrors Windows notifications (WhatsApp, Teams, Outlook, Discord, Antigravity, VS Code…) with app icons, vertical snap-scrolling, and click-to-focus routing. Enabling notification reading registers a local sparse package (requires Windows Developer Mode).
 
 **GitHub**: open issue counts, pull requests, commits, and releases for the repositories you follow, using your GitHub CLI login or a token stored in the Windows Credential Manager.
 
-**System monitor**: CPU, memory, GPU, and network with a chart of the last minute, measured like Task Manager does, plus optional high-load alerts.
+**System monitor**: CPU, memory, GPU, and network with a chart of the last minute, measured like Task Manager does, plus optional high-load alerts. Click any of the 4 cards to open **Task Manager** on that matching tab.
+
+**20-20-20 Eye Care**: every 20 minutes, reminds you to look 20 feet away for 20 seconds—showing a shrinking circular ring in Pill/Taskbar mode, a bottom-border timeline in Notch mode, a red **"Look 20 ft away"** break alert pop-up, optional chime, and Play/Pause/Skip controls.
 
 **Clock & calendar**: the time, a month calendar, ISO week numbers, and upcoming Google Calendar / iCal event reminders.
 
