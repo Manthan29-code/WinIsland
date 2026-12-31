@@ -1,4 +1,6 @@
 //! Spotify Connect volume through the Web API. When Spotify plays on another
+// Short in-memory state locks (`device`/`access`/`error`/`pending`) on background Spotify thread.
+#![allow(clippy::disallowed_methods)]
 //! device (a phone, a speaker, another PC) Windows has no mixer entry for it,
 //! but the account's active device can still be turned up and down.
 //!

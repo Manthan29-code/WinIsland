@@ -47,6 +47,8 @@ use providers::Providers;
 pub use providers::claude::statusline::BRIDGE_FLAG as STATUSLINE_BRIDGE_FLAG;
 pub use providers::claude::statusline::run_bridge as run_statusline_bridge;
 
+// `tauri::generate_context!()` expands to build-time code that triggers `JoinHandle::join` outside our control.
+#[allow(clippy::disallowed_methods)]
 pub fn run() {
     tauri::Builder::default()
         // Must be registered first. Launching the app again opens settings.
@@ -177,8 +179,6 @@ pub fn run() {
             plugins::api::plugin_app_running,
             plugins::api::plugin_media_control,
         ])
-        // `tauri::generate_context!()` expands to build-time asset/join code outside our control.
-        #[allow(clippy::disallowed_methods)]
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

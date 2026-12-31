@@ -1,4 +1,6 @@
 //! User settings: a flat JSON key/value store persisted in the app config dir.
+// Short in-memory `Settings::data` mutex locks; disk I/O runs via `spawn_blocking`.
+#![allow(clippy::disallowed_methods)]
 //!
 //! The backend doesn't know the schema — defaults and meaning live in the
 //! frontend (each module declares its own settings). Every change is broadcast

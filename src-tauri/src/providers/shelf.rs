@@ -1,4 +1,6 @@
 //! The island's shelf: files and folders dropped on it, kept by reference
+// Short in-memory locks for `paths`/`thumbs`; thumbnail I/O runs on `workers::JobKind::Io`.
+#![allow(clippy::disallowed_methods)]
 //! (nothing is copied) until you drag them somewhere else or remove them.
 //! Persisted in the app data folder as `shelf.json`.
 

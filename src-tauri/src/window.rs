@@ -17,6 +17,8 @@
 // Additional terms under GPLv3 section 7(b) apply: see the NOTICE file.
 
 //! Island window placement and click-through handling.
+// Short non-blocking `HitState` mutex locks only; never held across Win32 calls.
+#![allow(clippy::disallowed_methods)]
 //!
 //! The window is a transparent overlay strip spanning the full width of a
 //! monitor's top edge (which one: see `display.rs`), so the island can be dragged left/right inside

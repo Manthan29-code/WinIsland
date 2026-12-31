@@ -1,4 +1,6 @@
 //! Self-update from GitHub releases.
+// `Pending` mutex only guards an Option; `block_on` runs on the dedicated updater thread.
+#![allow(clippy::disallowed_methods)]
 //!
 //! The release workflow publishes a signed `latest.json` next to the
 //! installers (endpoint and public key in `tauri.conf.json`). Installed builds

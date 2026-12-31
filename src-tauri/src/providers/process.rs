@@ -1,4 +1,6 @@
 //! Which app is behind a window or a process id, by the name people know it
+// Short in-memory `NAMES`/`ICONS` cache locks on background provider threads.
+#![allow(clippy::disallowed_methods)]
 //! by: the exe's "File description" (`Google Chrome`, `Visual Studio Code`),
 //! or its file name when it has none. Also its icon.
 

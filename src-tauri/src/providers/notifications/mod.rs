@@ -1,4 +1,6 @@
 //! Windows notifications (WhatsApp, Teams, Outlook, Discord…) mirrored into
+// Short in-memory `state`/`ctx` locks on the dedicated notifications polling thread.
+#![allow(clippy::disallowed_methods)]
 //! the island: each new toast arrives as an alert, and the module keeps a
 //! short history. Dismissing one in the Notification Center drops it here too.
 //!

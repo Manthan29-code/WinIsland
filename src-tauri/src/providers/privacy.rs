@@ -1,4 +1,6 @@
 //! Mic & Webcam privacy dots.
+// Short non-blocking `CAMERA_SENSORS` map lock updated by Media Foundation callback.
+#![allow(clippy::disallowed_methods)]
 //!
 //! Live sources (used first):
 //! - Microphone: active recording sessions on capture endpoints (Core Audio).

@@ -1,4 +1,6 @@
 //! Skills library: folders the user dropped on the Skills tab, kept by
+// Short in-memory `folders`/`ctx` mutex locks on background/provider_action threads.
+#![allow(clippy::disallowed_methods)]
 //! reference in the app data folder as `skills.json` (only their paths are
 //! stored). Clicking a folder copies the whole folder to the clipboard, ready
 //! to paste into a project; removing an entry never touches the files.

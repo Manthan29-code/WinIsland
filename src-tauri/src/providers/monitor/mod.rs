@@ -1,4 +1,6 @@
 //! System monitor: CPU, memory, GPU and network, sampled every second the way
+// Short in-memory `state`/`ctx` locks on the dedicated monitor sampler thread.
+#![allow(clippy::disallowed_methods)]
 //! Task Manager does (performance counters + `GlobalMemoryStatusEx`), with a
 //! minute of history for the panel's charts. When the CPU or the memory stays
 //! maxed out, an alert names the app behind it.

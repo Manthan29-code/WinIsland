@@ -1,4 +1,6 @@
 //! Configurable global shortcuts for built-in modules and installed plugins.
+// Dedicated background shortcut thread uses `rx.recv()` and short `REGISTERED` locks.
+#![allow(clippy::disallowed_methods)]
 //!
 //! Built-in Ask and Find actions retain their defaults. Other module shortcuts
 //! are opt-in settings stored under `shortcut.module.<module-id>`.

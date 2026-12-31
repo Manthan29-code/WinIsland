@@ -1,4 +1,6 @@
 //! Minimal GitHub REST client (blocking, via ureq).
+// Short in-memory ETag `CACHE` lock on background GitHub polling thread.
+#![allow(clippy::disallowed_methods)]
 //!
 //! Responses are cached with their `ETag`: polls send `If-None-Match`, and
 //! GitHub's `304 Not Modified` answers don't count against the rate limit.

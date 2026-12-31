@@ -1,4 +1,6 @@
 //! Read-only Zed IDE / Editor integration.
+// Short in-memory cache locks (`last_db_mtime`/`cached_workspaces`) on background poll thread.
+#![allow(clippy::disallowed_methods)]
 //! Auto-detects Zed's executable and local metadata (`%LOCALAPPDATA%\Zed\db\*\db.sqlite`,
 //! `threads/`, `conversations/`) and reads open windows + workspace/thread metadata.
 

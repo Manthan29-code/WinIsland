@@ -1,3 +1,6 @@
+// Short in-memory `TrayItems::update` mutex locks on tray menu updates.
+#![allow(clippy::disallowed_methods)]
+
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;

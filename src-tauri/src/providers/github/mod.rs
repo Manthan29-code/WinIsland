@@ -1,4 +1,6 @@
 //! GitHub: open issues and pull requests, newest commit and newest release of
+// Short in-memory `tx` lock on the dedicated GitHub polling thread.
+#![allow(clippy::disallowed_methods)]
 //! the repositories the user follows.
 //!
 //! The repo list lives in the regular settings store (`github.repos`, edited by
