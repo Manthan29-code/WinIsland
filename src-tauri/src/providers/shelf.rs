@@ -72,30 +72,13 @@ fn cache_thumbnail(path: &Path, thumb_dir: &Path) -> Option<String> {
 }
 
 impl Ctx {
-    /// Drops entries whose file was deleted or moved, saves and publishes.
-    /// Sends cached disk paths instead of base64 over IPC.
-    fn commit(&self) {
-        let paths: Vec<String> = {
-            let mut paths = self.paths.lock().unwrap();
-            paths.retain(|p| Path::new(p).exists());
-            paths.truncate(MAX_ITEMS);
-            paths.clone()
-        };
-        if let Some(dir) = self.file.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        if let Ok(text) = serde_json::to_string(&paths) {
-            let _ = std::fs::write(&self.file, text);
-        }
+    fn publish_items(&self, paths: &[String]) {
         let mut thumbs = self.thumbs.lock().unwrap();
         let items = paths
             .iter()
             .map(|p| {
                 let path = Path::new(p);
-                let thumb = thumbs
-                    .entry(p.clone())
-                    .or_insert_with(|| cache_thumbnail(path, &self.thumb_dir))
-                    .clone();
+                let thumb = thumbs.get(p).cloned().flatten();
                 Item {
                     path: p.clone(),
                     name: path
@@ -114,6 +97,49 @@ impl Ctx {
         thumbs.retain(|k, _| paths.contains(k));
         drop(thumbs);
         self.hub.publish(ID, &State { items });
+    }
+
+    /// Drops entries whose file was deleted or moved, saves, publishes, and
+    /// dispatches uncached thumbnails to the bounded IO worker pool.
+    fn commit(self: &Arc<Self>) {
+        let paths: Vec<String> = {
+            let mut paths = self.paths.lock().unwrap();
+            paths.retain(|p| Path::new(p).exists());
+            paths.truncate(MAX_ITEMS);
+            paths.clone()
+        };
+        if let Some(dir) = self.file.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Ok(text) = serde_json::to_string(&paths) {
+            let _ = std::fs::write(&self.file, text);
+        }
+
+        let uncached: Vec<String> = {
+            let thumbs = self.thumbs.lock().unwrap();
+            paths
+                .iter()
+                .filter(|p| !thumbs.contains_key(*p) && image_media_type(Path::new(p)).is_some())
+                .cloned()
+                .collect()
+        };
+
+        self.publish_items(&paths);
+
+        for p in uncached {
+            let ctx = Arc::clone(self);
+            let thumb_dir = self.thumb_dir.clone();
+            crate::workers::dispatch(
+                crate::workers::JobKind::Io,
+                Some(format!("shelf-thumb:{p}")),
+                move || {
+                    let cached = cache_thumbnail(Path::new(&p), &thumb_dir);
+                    ctx.thumbs.lock().unwrap().insert(p, cached);
+                    let cur = ctx.paths.lock().unwrap().clone();
+                    ctx.publish_items(&cur);
+                },
+            );
+        }
     }
 }
 

@@ -34,6 +34,7 @@ mod store;
 mod tray;
 mod updater;
 mod window;
+mod workers;
 
 use std::sync::Arc;
 
@@ -119,6 +120,7 @@ pub fn run() {
             }
             memory::sync_island(&handle);
             glass::setup(&handle);
+            workers::start_controller();
             window::spawn_hit_test(handle.clone());
             display::spawn_placement(handle.clone());
 
